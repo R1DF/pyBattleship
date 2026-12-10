@@ -1,5 +1,5 @@
-from board import Board
-from ship import Ship
+from battleship.board import Board
+
 
 class Player:
     def __init__(self):
