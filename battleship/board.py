@@ -6,9 +6,7 @@ class Board:
 
     def view(self):
         for row in self.grid:
-            for spot in row:
-                print(spot.view(), end=", ")
-            print()
+            for place in row[:-1]:
+                print(place.view(), "| ", end="")
+            print(row[-1].view())
 
-    def place_ship(self):
-        pass

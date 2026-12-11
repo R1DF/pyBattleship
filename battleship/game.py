@@ -2,8 +2,8 @@ from .player import Player
 
 class Game:
     def __init__(self):
-        self.players: list[Player] = []
+        self.player: Player | None = None
 
-    def add_player(self, player: Player):
-        self.players.append(player)
+    def set_player(self, player: Player):
+        self.player = player
 
