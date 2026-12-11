@@ -118,7 +118,11 @@ class BoardSetupScreen(Screen):
             self.is_running = False
             self.master.make_singleplayer_game_screen(player_choices)
         else:
+            print("Player 1")
             player_1_choices = self.get_player_choices()
+            clear()
+
+            print("Player 2")
             player_2_choices = self.get_player_choices()
 
 
