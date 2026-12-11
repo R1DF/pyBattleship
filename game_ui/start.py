@@ -21,6 +21,9 @@ class StartScreen(Screen):
         ).ask())
 
         match user_input:
+            case 0:
+                self.is_running = False
+                self.master.make_board_setup_screen(is_singleplayer=True)
             case 1:
                 self.is_running = False
                 self.master.make_board_setup_screen()

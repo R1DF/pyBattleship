@@ -2,9 +2,12 @@ from game_ui import Screen
 from print_functions import clear
 import questionary
 
+
 class BoardSetupScreen(Screen):
-    def __init__(self, master):
+    def __init__(self, master, *, is_singleplayer: bool = False):
+        self.is_singleplayer = is_singleplayer
         super().__init__(master)
+
 
     def show_sample_board(self, occupied: list[tuple] | None = None):
         if occupied is None:
@@ -105,13 +108,17 @@ class BoardSetupScreen(Screen):
             ship_data = self.get_ship_setup_data(ship_name, ship_length, occupied_spaces)
             data[f"{ship_name}_start"] = ship_data["start"]
             data[f"{ship_name}_extend"] = ship_data["extend"]
-            print(occupied_spaces)
 
         return data
 
 
-
     def draw(self):
-        choices = self.get_player_choices()
-        input()
+        if self.is_singleplayer:
+            player_choices = self.get_player_choices()
+            self.is_running = False
+            self.master.make_singleplayer_game_screen(player_choices)
+        else:
+            player_1_choices = self.get_player_choices()
+            player_2_choices = self.get_player_choices()
+
 
