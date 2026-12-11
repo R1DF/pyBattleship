@@ -22,7 +22,7 @@ class Player:
             ("destroyer", ShipType.DESTROYER),
         ):
             ship = Ship(self, ship_type)
-            ship.configure_placement(
+            ship.configure_placement_from_raw(
                 player_data[f"{key_prefix}_start"],
                 player_data[f"{key_prefix}_extend"],
                 self.board

@@ -1,9 +1,39 @@
 from .player import Player
+from ai.controller import Controller
 
 class Game:
     def __init__(self):
         self.player: Player | None = None
+        self.ai: Controller | None = None
 
     def set_player(self, player: Player):
         self.player = player
 
+    def set_ai(self, controller: Controller):
+        self.ai = controller
+
+    def check_win_condition(self) -> str:
+        if all(ship.is_sunk() for ship in self.player.ships):
+            return "ai"
+        elif all(ship.is_sunk() for ship in self.ai.ships):
+            return "player"
+        return ""
+
+    def attack_opponent(self, target_x: int, target_y: int) -> str:
+        self.player.perspective_board.attempted_spots.append((target_y, target_x))
+        target_place = self.ai.board.grid[target_y][target_x]
+        target_spot = self.player.perspective_board.grid[target_y][target_x]
+        occupier = target_place.occupier
+
+        if occupier is None:
+            target_spot.status = "miss"
+            return "miss"
+
+        if occupier.remaining_units == 1:
+            occupier.sink(target_x, target_y, self.ai.board, self.player.perspective_board) # other ship spaces update to SR, ship status sunk
+            target_spot.status = "sunk"
+            return "sunk"
+
+        occupier.damage(target_x, target_y, self.ai.board, self.player.perspective_board) # non-hit ship spaces update to damaged, hit ones remain
+        target_spot.status = "hit"
+        return "hit"

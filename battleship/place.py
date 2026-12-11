@@ -1,10 +1,12 @@
 # from .ship import Ship
-from print_functions import blue, green, red
+from print_functions import blue, green, yellow, red
 
 class Place:
-    def __init__(self):
-        self.occupier = None
-        self.status = "empty" # empty, stable, sunk
+    def __init__(self, x: int, y: int):
+        self.x = x
+        self.y = y
+        self.occupier = None # ship
+        self.status = "empty" # empty, stable, danger, sunk, sunk-retcon
 
     def set_occupation(self, occupier):
         self.occupier = occupier
@@ -16,6 +18,8 @@ class Place:
                 return blue("~~")
             case "stable":
                 return green("//")
-            case "sunk":
+            case "danger":
+                return yellow("//")
+            case "sunk" | "sunk-retcon":
                 return red("##")
         return "??"
