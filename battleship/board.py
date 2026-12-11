@@ -1,4 +1,4 @@
-from place import Place
+from .place import Place
 
 class Board:
     def __init__(self):

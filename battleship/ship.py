@@ -1,4 +1,4 @@
-from ship_types import ShipType
+from .ship_types import ShipType
 
 class Ship:
     def __init__(self, ship_type: ShipType):
