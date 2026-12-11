@@ -3,83 +3,83 @@ from print_functions import clear
 import questionary
 
 
-class BoardSetupScreen(Screen):
-    def __init__(self, master):
-        super().__init__(master)
+def verify_locations(starting_x: int, starting_y: int, length: int, is_going_horizontal: bool, occupied: list[tuple]) -> int:
+    # 1 - goes beyond board
+    # 2 - passes occupied space
+    # 0 - OK
 
-
-    def show_sample_board(self, occupied: list[tuple] | None = None):
-        if occupied is None:
-            occupied = []
-
-        for i in range(10):
-            for j in range(10):
-                if (i, j) in occupied:
-                    print("##", end=", ")
-                else:
-                    print(f"{i}{j}", end=", ")
-            print()
-
-
-    def verify_locations(self, starting_x: int, starting_y: int, length: int, is_going_horizontal: bool, occupied: list[tuple]) -> int:
-        # 1 - goes beyond board
-        # 2 - passes occupied space
-        # 0 - OK
-
-        if is_going_horizontal:
-            for i in range(length):
-                if starting_x + i >= 10:
-                    return 1
-
-                if (starting_y, starting_x + i) in occupied:
-                    return 2
-            return 0
-
+    if is_going_horizontal:
         for i in range(length):
-            if starting_y + i >= 10:
+            if starting_x + i >= 10:
                 return 1
 
-            if (starting_y + i, starting_x) in occupied:
+            if (starting_y, starting_x + i) in occupied:
                 return 2
         return 0
 
+    for i in range(length):
+        if starting_y + i >= 10:
+            return 1
 
-    def get_ship_setup_data(self, ship_name: str, length: int, occupied: list[tuple[int]]) -> dict[str, str] | None:
-        print(f"Your {ship_name} has a length of {length} unit(s).")
-        while True:
-            start_location = input("Please enter its starting location and chosen direction: ").strip().lower()
+        if (starting_y + i, starting_x) in occupied:
+            return 2
+    return 0
 
-            if len(start_location) != 3:
-                print("Please enter a valid starting location and direction.")
-                continue
 
-            index, direction = start_location[:2], start_location[2].lower()
-            if direction not in "hv":
-                print("Please enter a valid direction.")
-                continue
+def get_ship_setup_data(ship_name: str, length: int, occupied: list[tuple[int]]) -> dict[str, str] | None:
+    print(f"Your {ship_name} has a length of {length} unit(s).")
+    while True:
+        start_location = input("Please enter its starting location and chosen direction: ").strip().lower()
 
-            if not index.isdecimal():
-                print("Please enter a valid starting location.")
+        if len(start_location) != 3:
+            print("Please enter a valid starting location and direction.")
+            continue
 
-            starting_y, starting_x = [int(i) for i in index]
-            status = self.verify_locations(starting_x, starting_y, length, direction == "h", occupied)
-            if status == 1:
-                print("Your ship cannot go beyond the board.")
-                continue
+        index, direction = start_location[:2], start_location[2].lower()
+        if direction not in "hv":
+            print("Please enter a valid direction.")
+            continue
 
-            elif status == 2:
-                print("Your ship crosses an occupied space.")
-                continue
+        if not index.isdecimal():
+            print("Please enter a valid starting location.")
 
-            # updating occupied directions
-            if direction == "h":
-                for i in range(length):
-                    occupied.append((starting_y, starting_x + i))
+        starting_y, starting_x = [int(i) for i in index]
+        status = verify_locations(starting_x, starting_y, length, direction == "h", occupied)
+        if status == 1:
+            print("Your ship cannot go beyond the board.")
+            continue
+
+        elif status == 2:
+            print("Your ship crosses an occupied space.")
+            continue
+
+        # updating occupied directions
+        if direction == "h":
+            for i in range(length):
+                occupied.append((starting_y, starting_x + i))
+        else:
+            for i in range(length):
+                occupied.append((starting_y + i, starting_x))
+
+        return {"start": f"{starting_y}{starting_x}{direction}", "extend": length}
+
+
+def show_sample_board(occupied: list[tuple] | None = None):
+    if occupied is None:
+        occupied = []
+
+    for i in range(10):
+        for j in range(10):
+            if (i, j) in occupied:
+                print("##", end=", ")
             else:
-                for i in range(length):
-                    occupied.append((starting_y + i, starting_x))
+                print(f"{i}{j}", end=", ")
+        print()
 
-            return {"start": f"{starting_y}{starting_x}{direction}", "extend": length}
+
+class BoardSetupScreen(Screen):
+    def __init__(self, master):
+        super().__init__(master)
 
     def get_player_choices(self) -> dict:
         data = {}
@@ -99,11 +99,11 @@ class BoardSetupScreen(Screen):
             ("submarine", 3),
             ("destroyer", 2)
         ):
-            self.show_sample_board(occupied_spaces)
+            show_sample_board(occupied_spaces)
             print(f"\nTo place your {ship_name} VERTICALLY DOWNWARDS, add v after the number of the starting point. (e.g. 09v)")
             print(
                 f"To place your {ship_name} HORIZONTALLY RIGHTWARDS, add h after the number of the starting point. (e.g. 32h)")
-            ship_data = self.get_ship_setup_data(ship_name, ship_length, occupied_spaces)
+            ship_data = get_ship_setup_data(ship_name, ship_length, occupied_spaces)
             data[f"{ship_name}_start"] = ship_data["start"]
             data[f"{ship_name}_extend"] = ship_data["extend"]
             clear()
