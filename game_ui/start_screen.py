@@ -1,4 +1,5 @@
 from . import Screen
+from print_functions import clear
 import questionary
 import sys
 
@@ -15,6 +16,7 @@ class StartScreen(Screen):
         ]
 
     def draw(self):
+        clear()
         user_input = self.choices.index(questionary.select(
             choices=self.choices,
             message="Enter an action:"
