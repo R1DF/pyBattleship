@@ -9,8 +9,7 @@ class StartScreen(Screen):
 
     def start(self):
         self.choices = [
-            "Play against AI",
-            "Play against human",
+            "Play",
             "Setup",
             "Quit"
         ]
@@ -25,10 +24,7 @@ class StartScreen(Screen):
         match user_input:
             case 0:
                 self.is_running = False
-                self.master.make_board_setup_screen(is_singleplayer=True)
-            case 1:
-                self.is_running = False
                 self.master.make_board_setup_screen()
-            case 3:
+            case 2:
                 self.is_running = False
                 self.master.stop()

@@ -1,7 +1,7 @@
 from game_ui import Screen
 from battleship import Game, Player
 
-class SingleplayerGameScreen(Screen):
+class GameScreen(Screen):
     def __init__(self, master, player_data: dict):
         self.game = Game()
         self.player = None
@@ -11,10 +11,10 @@ class SingleplayerGameScreen(Screen):
     def link_player(self, player_data: dict):
         player = Player()
         player.transfer_player_data(player_data)
-        self.game.add_player(player)
+        self.game.set_player(player)
 
     def draw(self):
-        self.player = self.game.players[0]
+        self.player = self.game.player
         board = self.player.board
         board.view()
         input("singleplayer game screen.")

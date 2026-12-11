@@ -4,8 +4,7 @@ import questionary
 
 
 class BoardSetupScreen(Screen):
-    def __init__(self, master, *, is_singleplayer: bool = False):
-        self.is_singleplayer = is_singleplayer
+    def __init__(self, master):
         super().__init__(master)
 
 
@@ -54,7 +53,7 @@ class BoardSetupScreen(Screen):
                 print("Please enter a valid starting location and direction.")
                 continue
 
-            index, direction = start_location[:2], start_location[2]
+            index, direction = start_location[:2], start_location[2].lower()
             if direction not in "hv":
                 print("Please enter a valid direction.")
                 continue
@@ -80,7 +79,7 @@ class BoardSetupScreen(Screen):
                 for i in range(length):
                     occupied.append((starting_y + i, starting_x))
 
-            return {"start": f"{starting_y}{starting_x}", "extend": direction}
+            return {"start": f"{starting_y}{starting_x}{direction}", "extend": length}
 
     def get_player_choices(self) -> dict:
         data = {}
@@ -91,8 +90,7 @@ class BoardSetupScreen(Screen):
         occupied_spaces = []
 
         data["name"] = name
-        print(f"\nHello, {name}!\nLet's place your ships now.\nWe'll place your ships one by one.")
-
+        print(f"\nHello, {name}!\nLet's place your ships now.\nWe'll place your ships one by one.\n")
 
         for ship_name, ship_length in (
             ("carrier", 5),
@@ -102,27 +100,18 @@ class BoardSetupScreen(Screen):
             ("destroyer", 2)
         ):
             self.show_sample_board(occupied_spaces)
-            print(f"To place your {ship_name} VERTICALLY DOWNWARDS, add v after the number of the starting point. (e.g. 09v)")
+            print(f"\nTo place your {ship_name} VERTICALLY DOWNWARDS, add v after the number of the starting point. (e.g. 09v)")
             print(
                 f"To place your {ship_name} HORIZONTALLY RIGHTWARDS, add h after the number of the starting point. (e.g. 32h)")
             ship_data = self.get_ship_setup_data(ship_name, ship_length, occupied_spaces)
             data[f"{ship_name}_start"] = ship_data["start"]
             data[f"{ship_name}_extend"] = ship_data["extend"]
+            clear()
 
         return data
 
 
     def draw(self):
-        if self.is_singleplayer:
-            player_choices = self.get_player_choices()
-            self.is_running = False
-            self.master.make_singleplayer_game_screen(player_choices)
-        else:
-            print("Player 1")
-            player_1_choices = self.get_player_choices()
-            clear()
-
-            print("Player 2")
-            player_2_choices = self.get_player_choices()
-
-
+        player_choices = self.get_player_choices()
+        self.is_running = False
+        self.master.make_game_screen(player_choices)
