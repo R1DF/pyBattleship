@@ -16,3 +16,6 @@ def green(text: str) -> str:
 
 def yellow(text: str) -> str:
     return f"{Fore.YELLOW}{text}{Style.RESET_ALL}"
+
+def magenta(text: str) -> str:
+    return f"{Fore.MAGENTA}{text}{Style.RESET_ALL}"
