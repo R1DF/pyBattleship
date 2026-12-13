@@ -51,14 +51,28 @@ class GameScreen(Screen):
     def draw(self):
         while True:
             win_condition = self.game.check_win_condition()
+
+            # View
             print(f"{self.player.name}: Board")
             self.player.board.view()
             print("\nAI: Board")
             self.player.perspective_board.view()
             print("\n\nactual")
             self.controller.board.view()
-            target_space = self.get_target_space()
-            print("You chose space", target_space)
+
+            # Getting player input
+            target_y, target_x = self.get_target_space()
+            result = self.game.attack_opponent(target_x, target_y)
+
+            print("You chose space with xy", target_x, target_y)
+            if result == "miss":
+                input("You missed a space.")
+            elif result == "hit":
+                input("You hit a boat.")
+            elif result == "sunk":
+                input("You sunk a boat.")
+
+
             if not win_condition:
                 break
 
