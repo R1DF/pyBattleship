@@ -31,9 +31,9 @@ class Game:
 
         if occupier.remaining_units == 1:
             occupier.sink(target_x, target_y, self.ai.board, self.player.perspective_board) # other ship spaces update to SR, ship status sunk
-            target_spot.status = "sunk"
+            # target_spot.status = "sunk"
             return "sunk"
 
         occupier.damage(target_x, target_y, self.ai.board, self.player.perspective_board) # non-hit ship spaces update to damaged, hit ones remain
-        target_spot.status = "hit"
+        # target_spot.status = "hit"
         return "hit"

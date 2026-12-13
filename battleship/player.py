@@ -14,14 +14,14 @@ class Player:
         self.name = player_data.get("name")
 
         # Carrier
-        for key_prefix, ship_type in (
-            ("carrier", ShipType.CARRIER),
-            ("battleship", ShipType.BATTLESHIP),
-            ("cruiser", ShipType.CRUISER),
-            ("submarine", ShipType.SUBMARINE),
-            ("destroyer", ShipType.DESTROYER),
+        for key_prefix, ship_type, length in (
+            ("carrier", ShipType.CARRIER, 5),
+            ("battleship", ShipType.BATTLESHIP, 4),
+            ("cruiser", ShipType.CRUISER, 3),
+            ("submarine", ShipType.SUBMARINE, 2),
+            ("destroyer", ShipType.DESTROYER, 2),
         ):
-            ship = Ship(self, ship_type)
+            ship = Ship(self, ship_type, length)
             ship.configure_placement_from_raw(
                 player_data[f"{key_prefix}_start"],
                 player_data[f"{key_prefix}_extend"],

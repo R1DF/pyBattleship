@@ -4,7 +4,7 @@ from .perspective_board import PerspectiveBoard
 from .ship_types import ShipType
 
 class Ship:
-    def __init__(self, owner, ship_type: ShipType, length: int | None = None):
+    def __init__(self, owner, ship_type: ShipType, length: int):
         self.ship_type = ship_type
         self.owner = owner
         self.locations = []
@@ -45,22 +45,27 @@ class Ship:
         target_place = owner_board.grid[final_blow_y][final_blow_x]
         target_spot = enemy_perspective_board.grid[final_blow_y][final_blow_x]
 
-        for place_x, place_y in self.locations:
-            if place_x != final_blow_x and place_y != final_blow_y:
-                owner_board.grid[final_blow_y][final_blow_x].status = "sunk-retcon"
-                enemy_perspective_board.grid[final_blow_y][final_blow_x].status = "sunk-retcon"
+        for place_y, place_x in self.locations:
+            if place_x != final_blow_x or place_y != final_blow_y:
+                owner_board.grid[place_y][place_x].status = "sunk-retcon"
+                enemy_perspective_board.grid[place_y][place_x].status = "sunk-retcon"
         target_spot.status = "sunk"
         target_place.status = "sunk"
+        self.remaining_units = 0
         self.status = "sunk"
 
     def damage(self, blow_x: int, blow_y: int, owner_board: Board, enemy_perspective_board: PerspectiveBoard):
         target_place = owner_board.grid[blow_y][blow_x]
         target_spot = enemy_perspective_board.grid[blow_y][blow_x]
 
-        for place_x, place_y in self.locations:
-            if place_x != blow_x and place_y != blow_y:
-                owner_board.grid[blow_y][blow_x].status = "danger"
-                enemy_perspective_board.grid[blow_y][blow_x].status = "hit"
+        for place_y, place_x in self.locations:
+            if place_x != blow_x or place_y != blow_y:
+                place = owner_board.grid[place_y][place_x]
+                if place.status == "stable":
+                    place.status = "danger"
+                # .status = "danger"
+                # enemy_perspective_board.grid[blow_y][blow_x].status = "hit"
         target_spot.status = "hit"
         target_place.status = "hit"
+        self.remaining_units -= 1
         self.status = "damaged"

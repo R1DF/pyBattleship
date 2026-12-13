@@ -20,6 +20,8 @@ class Place:
                 return green("//")
             case "danger":
                 return yellow("//")
+            case "hit":
+                return yellow("##")
             case "sunk" | "sunk-retcon":
                 return red("##")
         return "??"
