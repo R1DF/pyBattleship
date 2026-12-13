@@ -57,7 +57,7 @@ class Controller:
                     for i in range(length):
                         occupied.append((starting_y + i, starting_x))
 
-                ship = Ship(self, ship_type)
+                ship = Ship(self, ship_type, length)
                 ship.configure_placement_from_formatted(
                     starting_y,
                     starting_x,
