@@ -1,30 +1,7 @@
 from battleship.board import Board
-from battleship.ship import Ship, ShipType
+from battleship.ship import Ship
+from battleship.game_utils import verify_locations, SHIP_TYPES, SHIP_LENGTHS
 import random
-
-
-def verify_locations(starting_x: int, starting_y: int, length: int, is_going_horizontal: bool,
-                     occupied: list[tuple]) -> int:
-    # 1 - goes beyond board
-    # 2 - passes occupied space
-    # 0 - OK
-
-    if is_going_horizontal:
-        for i in range(length):
-            if starting_x + i >= 10:
-                return 1
-
-            if (starting_y, starting_x + i) in occupied:
-                return 2
-        return 0
-
-    for i in range(length):
-        if starting_y + i >= 10:
-            return 1
-
-        if (starting_y + i, starting_x) in occupied:
-            return 2
-    return 0
 
 
 class Controller:
@@ -35,13 +12,7 @@ class Controller:
 
     def randomise_ship_placements(self):
         occupied = []
-        for ship_type, length in (
-            (ShipType.CARRIER, 5),
-            (ShipType.BATTLESHIP, 4),
-            (ShipType.CRUISER, 3),
-            (ShipType.SUBMARINE, 3),
-            (ShipType.DESTROYER, 2),
-        ):
+        for ship_type, length in zip(SHIP_TYPES, SHIP_LENGTHS):
             while True:
                 # Picking random spot
                 starting_y, starting_x = random.randint(0, 9), random.randint(0, 9)
@@ -67,7 +38,3 @@ class Controller:
                 )
                 self.ships.append(ship)
                 break
-
-
-# a = Controller()
-# a.randomise_ship_placements()
