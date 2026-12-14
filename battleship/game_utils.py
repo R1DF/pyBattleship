@@ -1,4 +1,4 @@
-from battleship.ship_types import ShipType
+from .ship_types import ShipType
 
 SHIP_NAMES = (
     "carrier",
@@ -48,17 +48,16 @@ def verify_locations(starting_x: int, starting_y: int, length: int, is_going_hor
             return 2
     return 0
 
-def tile_to_yx(tile: str) -> tuple[int]:
+def tile_to_yx(tile: str) -> tuple[int, int]:
     # Handles both A03 and A3
     length = len(tile)
     if length < 2 or length > 3 or (not tile.isalnum()):
         raise ValueError(f"invalid format for tile \"{tile}\"")
 
-    target_y = ord(tile) - ord("A")
+    target_y = ord(tile[0]) - ord("A")
     target_x = int(tile[1:]) - 1
 
-    if target_y >= 10 or target_x >= 10:
+    if target_y >= 10 or target_x >= 10 or target_y < 0 or target_x < 0:
         raise ValueError(f"invalid coordinates for tile \"{tile}\"")
 
     return target_y, target_x
-
