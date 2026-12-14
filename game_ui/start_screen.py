@@ -1,7 +1,6 @@
 from . import Screen
 from print_functions import clear
 import questionary
-import sys
 
 class StartScreen(Screen):
     def __init__(self, master):
@@ -19,7 +18,7 @@ class StartScreen(Screen):
         user_input = self.choices.index(questionary.select(
             choices=self.choices,
             message="Enter an action:"
-        ).ask())
+        ).unsafe_ask())
 
         match user_input:
             case 0:
