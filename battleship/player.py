@@ -1,7 +1,8 @@
 from .board import Board
 from .perspective_board import PerspectiveBoard
 from .ship import Ship
-from .ship_types import ShipType
+# from .ship_types import ShipType
+from .game_utils import SHIP_NAMES, SHIP_TYPES, SHIP_LENGTHS
 
 class Player:
     def __init__(self, name: str | None = None):
@@ -14,13 +15,7 @@ class Player:
         self.name = player_data.get("name")
 
         # Carrier
-        for key_prefix, ship_type, length in (
-            ("carrier", ShipType.CARRIER, 5),
-            ("battleship", ShipType.BATTLESHIP, 4),
-            ("cruiser", ShipType.CRUISER, 3),
-            ("submarine", ShipType.SUBMARINE, 2),
-            ("destroyer", ShipType.DESTROYER, 2),
-        ):
+        for key_prefix, ship_type, length in zip(SHIP_NAMES, SHIP_TYPES, SHIP_LENGTHS):
             ship = Ship(self, ship_type, length)
             ship.configure_placement_from_raw(
                 player_data[f"{key_prefix}_start"],
