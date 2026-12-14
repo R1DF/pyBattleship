@@ -50,7 +50,7 @@ class GameScreen(Screen):
 
     def draw(self):
         while True:
-            win_condition = self.game.check_win_condition()
+
 
             # View
             print(f"{self.player.name}: Board")
@@ -63,8 +63,8 @@ class GameScreen(Screen):
             # Getting player input
             target_y, target_x = self.get_target_space()
             result = self.game.attack_opponent(target_x, target_y)
-
-            print("You chose space with xy", target_x, target_y)
+            # print("Ship statuses:", [x.status for x in self.game.ai.ships])
+            # print("You chose space with xy", target_x, target_y)
             if result == "miss":
                 input("You missed a space.")
             elif result == "hit":
@@ -72,7 +72,15 @@ class GameScreen(Screen):
             elif result == "sunk":
                 input("You sunk a boat.")
 
-
-            if not win_condition:
+            win_condition = self.game.check_win_condition()
+            if win_condition:
                 break
+
+        if win_condition == "ai":
+            print("You lost! The AI sunk your entire fleet. L.")
+        else:
+            print("Congratulations, you won! You sank the AI's entire fleet.")
+        input("Press Enter to go to main menu.")
+        self.is_running = False
+        self.master.make_start_screen()
 
