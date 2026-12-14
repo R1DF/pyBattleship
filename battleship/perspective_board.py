@@ -17,11 +17,11 @@ class PerspectiveBoard:
         print("- | ", end="")
         for i in range(1, 10):
             print(f"0{i} | ", end="")
-        print("10")
+        print("10 |")
 
         for index, row in enumerate(self.grid):
             print(chr(char_index + index), "| ", end="")
-            for spot in row[:-1]:
+            for spot in row:
                 print(spot.view(), "| ", end="")
-            print(row[-1].view())
+            print()
 
