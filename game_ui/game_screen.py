@@ -1,6 +1,7 @@
 from game_ui import Screen
-from battleship import Game, Player
+from battleship import Game, Player, tile_to_yx
 from ai.controller import Controller
+from print_functions import input_any_key
 
 
 class GameScreen(Screen):
@@ -24,20 +25,11 @@ class GameScreen(Screen):
 
     def get_target_space(self) -> tuple[int, int]:
         while True:
-            raw_input = input("Enter target space (e.g. A08): ").upper().strip()
-            if len(raw_input) != 3 or (not raw_input.isalnum()):
-                print("Please enter a valid target space.\n")
-                continue
-
-            letter = raw_input[0]
+            raw_input = input("Enter target space (e.g. A8): ").upper().strip()
             try:
-                target_y = ord(letter) - ord("A")
-                target_x = int(raw_input[1:]) - 1
-            except ValueError:
-                print("Please enter a valid target space.\n")
-                continue
+                target_y, target_x = tile_to_yx(raw_input)
 
-            if target_y >= 10 or target_x >= 10:
+            except ValueError:
                 print("Please enter a valid target space.\n")
                 continue
 
@@ -50,8 +42,6 @@ class GameScreen(Screen):
 
     def draw(self):
         while True:
-
-
             # View
             print(f"{self.player.name}: Board")
             self.player.board.view()
@@ -63,8 +53,7 @@ class GameScreen(Screen):
             # Getting player input
             target_y, target_x = self.get_target_space()
             result = self.game.attack_opponent(target_x, target_y)
-            # print("Ship statuses:", [x.status for x in self.game.ai.ships])
-            # print("You chose space with xy", target_x, target_y)
+
             if result == "miss":
                 input("You missed a space.")
             elif result == "hit":
@@ -80,7 +69,8 @@ class GameScreen(Screen):
             print("You lost! The AI sunk your entire fleet. L.")
         else:
             print("Congratulations, you won! You sank the AI's entire fleet.")
-        input("Press Enter to go to main menu.")
+
+        input_any_key("Press Enter to go to main menu.")
         self.is_running = False
         self.master.make_start_screen()
 
