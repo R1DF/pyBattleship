@@ -1,6 +1,5 @@
 from .board import Board
 from .perspective_board import PerspectiveBoard
-# from .player import Player
 from .ship_types import ShipType
 
 class Ship:
@@ -17,14 +16,6 @@ class Ship:
         self.configure_placement_from_formatted(
             starting_y, starting_x, direction == "h", length, board
         )
-
-        # if direction == "h":
-        #     for i in range(length):
-        #         board.grid[starting_y][starting_x + i].set_occupation(self)
-        #     return
-        #
-        # for i in range(length):
-        #     board.grid[starting_y + i][starting_x].set_occupation(self)
 
     def configure_placement_from_formatted(self, starting_y: int, starting_x: int, is_horizontal: bool, length: int, board: Board):
         if is_horizontal:
@@ -63,8 +54,7 @@ class Ship:
                 place = owner_board.grid[place_y][place_x]
                 if place.status == "stable":
                     place.status = "danger"
-                # .status = "danger"
-                # enemy_perspective_board.grid[blow_y][blow_x].status = "hit"
+
         target_spot.status = "hit"
         target_place.status = "hit"
         self.remaining_units -= 1
