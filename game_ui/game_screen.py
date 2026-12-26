@@ -52,14 +52,23 @@ class GameScreen(Screen):
 
             # Getting player input
             target_y, target_x = self.get_target_space()
-            result = self.game.attack_opponent(target_x, target_y)
+            player_result = self.game.attack_opponent(target_x, target_y)
 
-            if result == "miss":
+            if player_result == "miss":
                 input("You missed a space.")
-            elif result == "hit":
+            elif player_result == "hit":
                 input("You hit a boat.")
-            elif result == "sunk":
+            elif player_result == "sunk":
                 input("You sunk a boat.")
+
+            # Getting AI input
+            ai_result = self.game.attack_player()
+            if ai_result == "miss":
+                input("The AI missed.")
+            elif ai_result == "hit":
+                input("The AI hit a boat.")
+            elif ai_result == "sunk":
+                input("The AI sunk a boat.")
 
             win_condition = self.game.check_win_condition()
             if win_condition:
