@@ -1,11 +1,36 @@
 from .spot import Spot
 from .board import Board
+import math
+
 
 class PerspectiveBoard:
     def __init__(self):
         self.grid = [[Spot(i, j) for i in range(10)] for j in range(10)]
         self.linked_board = None
         self.attempted_spots = []
+
+    def has_unchecked_spot_at_coordinates(self, target_x: int, target_y: int):
+        if target_y < 0 or target_y > 9:
+            return False
+        if target_x < 0 or target_x > 9:
+            return False
+        return self.grid[target_y][target_x].status == "unresolved"
+
+    def get_distance_from_spot_to_nearest_hit_spot(self, target_x: int, target_y: int) -> float:
+        no_spots = True
+        distance = math.inf
+        for row in self.grid:
+            for spot in row:
+                if spot.status == "hit":
+                    no_spots = False
+                    current_distance = math.pow(target_x - spot.x, 2) + math.pow(target_y - spot.y, 2)
+                    if current_distance < distance:
+                        distance = current_distance
+        if no_spots:
+            return -1
+        return math.sqrt(distance)
+
+
 
 
     def link_opponent_board(self, opponent_board: Board):
