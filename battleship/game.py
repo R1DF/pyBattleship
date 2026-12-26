@@ -35,3 +35,6 @@ class Game:
 
         occupier.damage(target_x, target_y, self.ai.board, self.player.perspective_board) # non-hit ship spaces update to damaged, hit ones remain
         return "hit"
+
+    def attack_player(self) -> str:
+        pass
