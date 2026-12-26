@@ -1,6 +1,8 @@
 from battleship.board import Board
+from battleship.perspective_board import PerspectiveBoard
 from battleship.ship import Ship
 from battleship.game_utils import verify_locations, SHIP_TYPES, SHIP_LENGTHS
+from ai.attack_point import AttackPoint
 import random
 
 
@@ -8,7 +10,7 @@ class Controller:
     def __init__(self):
         self.board: Board = Board()
         self.ships: list[Ship] = []
-        self.hit_history = None
+        self.attack_points = [AttackPoint() for i in range(5)]
 
     def randomise_ship_placements(self):
         occupied = []
@@ -38,3 +40,18 @@ class Controller:
                 )
                 self.ships.append(ship)
                 break
+
+    def select_progressing_point(self):
+        return [x for x in self.attack_points if x.status == "progressing"]
+
+    def select_probability_points(self):
+        return []
+
+    def attack_player(self):
+        points_of_progress = self.select_progressing_point()
+
+        if not points_of_progress:
+            probability_points = self.select_probability_points()
+
+        else:
+            attack_point = random.choice(points_of_progress)
