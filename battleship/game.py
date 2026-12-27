@@ -1,5 +1,7 @@
 from .player import Player
 from ai.controller import Controller
+# from ai.attack_point import AttackPoint
+from .game_utils import xy_to_cell
 
 class Game:
     def __init__(self):
@@ -37,4 +39,23 @@ class Game:
         return "hit"
 
     def attack_player(self) -> str:
-        pass
+        target_x, target_y = self.ai.get_attack_coordinates()
+        self.ai.perspective_board.attempted_spots.append((target_y, target_x))
+        print("AI hit", xy_to_cell(target_x, target_y))
+        target_place = self.player.board.grid[target_y][target_x]
+        target_spot = self.ai.perspective_board.grid[target_y][target_x]
+        occupier = target_place.occupier
+
+        if occupier is None:
+            target_spot.status = "miss"
+            return "miss"
+
+        if occupier.remaining_units == 1:
+            occupier.sink(target_x, target_y, self.player.board,
+                          self.ai.perspective_board)  # other ship spaces update to SR, ship status sunk
+            return "sunk"
+
+        occupier.damage(target_x, target_y, self.player.board,
+                        self.ai.perspective_board)  # non-hit ship spaces update to damaged, hit ones remain
+        return "hit"
+
