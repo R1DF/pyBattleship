@@ -21,6 +21,7 @@ def yellow(text: str) -> str:
 def magenta(text: str) -> str:
     return f"{Fore.MAGENTA}{text}{Style.RESET_ALL}"
 
-def input_any_key(text: str) -> str:
-    print(f"{text}\n")
+def input_any_key(text: str = "") -> str:
+    if text:
+        print(f"{text}")
     return readchar.readchar()
