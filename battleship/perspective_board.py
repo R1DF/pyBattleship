@@ -9,6 +9,24 @@ class PerspectiveBoard:
         self.linked_board = None
         self.attempted_spots = []
 
+    def neighbours_hit_space(self, target_x: int, target_y: int) -> bool:
+        if target_x < 9:
+            if self.grid[target_y][target_x + 1].status == "hit":
+                return True
+
+        if target_x > 0:
+            if self.grid[target_y][target_x - 1].status == "hit":
+                return True
+
+        if target_y < 9:
+            if self.grid[target_y + 1][target_x].status == "hit":
+                return True
+
+        if target_y > 0:
+            if self.grid[target_y - 1][target_x].status == "hit":
+                return True
+        return False
+
     def has_unchecked_spot_at_coordinates(self, target_x: int, target_y: int):
         if target_y < 0 or target_y > 9:
             return False
@@ -30,12 +48,8 @@ class PerspectiveBoard:
             return -1
         return math.sqrt(distance)
 
-
-
-
     def link_opponent_board(self, opponent_board: Board):
         self.linked_board = opponent_board
-
 
     def view(self):
         char_index = ord("A")
