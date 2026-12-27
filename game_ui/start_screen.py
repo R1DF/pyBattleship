@@ -24,6 +24,9 @@ class StartScreen(Screen):
             case 0:
                 self.is_running = False
                 self.master.make_board_setup_screen()
+            case 1:
+                self.is_running = False
+                self.master.make_setup_screen()
             case 2:
                 self.is_running = False
                 self.master.stop()
