@@ -2,9 +2,19 @@ from battleship.board import Board
 from battleship.perspective_board import PerspectiveBoard
 from battleship.ship import Ship
 from battleship.game_utils import verify_locations, SHIP_TYPES, SHIP_LENGTHS
-from ai.attack_point import AttackPoint
 import random
 import math
+
+
+def get_target_coordinates_from_probability_points(probability_points: list[list[float]]) -> tuple[int, int]:
+    maximum = -math.inf
+    maximum_x, maximum_y = -1, -1
+    for y in range(10):
+        for x in range(10):
+            if probability_points[y][x] > maximum:
+                maximum = probability_points[y][x]
+                maximum_x, maximum_y = x, y
+    return maximum_x, maximum_y
 
 
 class Controller:
@@ -12,7 +22,7 @@ class Controller:
         self.board: Board = Board()
         self.perspective_board: PerspectiveBoard = PerspectiveBoard()
         self.ships: list[Ship] = []
-        self.attack_points = [AttackPoint() for i in range(5)]
+        self.attack_points = []
 
     def randomise_ship_placements(self):
         occupied = []
@@ -118,37 +128,36 @@ class Controller:
 
         for i in range(spot_y - up_stretch, spot_y + down_stretch + 1):
             for j in range(spot_x - left_stretch, spot_x + right_stretch + 1):
-                if (i != 0 or j != 0) and self.perspective_board.has_unchecked_spot_at_coordinates(spot_x - left_stretch + i, spot_y - up_stretch + 1):
+                if (i != spot_y or j != spot_x) and self.perspective_board.has_unchecked_spot_at_coordinates(j, i):
                     checked_count += 1
 
         return checked_count
 
-        # if spot_x < 2 or spot_x > 7 or spot_y < 2 or spot_y > 7:
-        #     pass
-        #     # Corner spot
-        # else:
-        #     for i in range(2, -3, -1):
-        #         for j in range(2, -3, -1):
-        #             if not (i == j and j != 0):
-        #                 if self.perspective_board[spot_y + i][spot_x + j].status != "unresolved":
-        #                     checked_count += 1
-        return checked_count
-
     def select_probability_points(self):
-        # Completely ignores hit boats! Attack point method is used for that.
-
         factor_matrix = []
         for y in range(10):
             row_probabilities = []
             for x in range(10):
-                # Logistic deduction (can there even be a boat?)
+                # Logistic deduction
+                # Ignore already hit
+                if (y, x) in self.perspective_board.attempted_spots:
+                    row_probabilities.append(0.0)
+                    continue
+
+                # Neighbours hit space -> immediate override to 1
+                if self.perspective_board.neighbours_hit_space(x, y):
+                    row_probabilities.append(1.0)
+                    continue
+
+                # Cannot border a boat -> immediate override to 0
                 if not self.evaluate_potential_boats(x, y):
-                    row_probabilities.append(0)
+                    row_probabilities.append(0.0)
                     continue
 
                 # Evaluating neighbors
                 unchecked_neighbours = self.evaluate_unchecked_neighbours(x, y)
                 probability = 0.65 * unchecked_neighbours / 24
+                # print("P", unchecked_neighbours, f"x {x}, y {y}")
 
                 # Evaluating proximity to known boats
                 proximity = self.perspective_board.get_distance_from_spot_to_nearest_hit_spot(x, y)
@@ -156,20 +165,21 @@ class Controller:
                     probability += 0.2
                 else:
                     probability += 0.2 * proximity / (9 * math.sqrt(2))
+                    # print("D", proximity/(9 * math.sqrt(2)))
 
                 # Curveball
-                probability += 0.15 * random.randint(-1, 1)
-
+                probability += 0.15 * random.uniform(-1, 1)
                 row_probabilities.append(probability)
+
             factor_matrix.append(row_probabilities)
         return factor_matrix
 
+    def get_attack_coordinates(self) -> tuple[int, int]:
+        probability_points = self.select_probability_points()
+        for row in probability_points:
+            for x in row:
+                print(f"{x:.4f}", end=", ")
+            print()
+        return get_target_coordinates_from_probability_points(probability_points)
+        # self.perspective_board.attempted_spots.append((target_y, target_x))
 
-    def attack_player(self):
-        points_of_progress = self.select_progressing_point()
-
-        if not points_of_progress:
-            probability_points = self.select_probability_points()
-
-        else:
-            attack_point = random.choice(points_of_progress)
