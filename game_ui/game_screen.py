@@ -26,6 +26,10 @@ class GameScreen(Screen):
     def get_target_space(self) -> tuple[int, int]:
         while True:
             raw_input = input("Enter target space (e.g. A8): ").upper().strip()
+            #
+            if raw_input == "":
+                return -1, -1
+            #
             try:
                 target_y, target_x = tile_to_yx(raw_input)
 
@@ -45,15 +49,19 @@ class GameScreen(Screen):
             # View
             print(f"{self.player.name}: Board")
             self.player.board.view()
-            print("\nAI: Board")
+            print("\nYour perspective") # AI: Board
             self.player.perspective_board.view()
-            print("\n\nactual")
+            print("\n\nAI: board") # delete
             self.controller.board.view()
+            print("\n\nAI: perspective")  # delete
+            self.controller.perspective_board.view()
 
             # Getting player input
             target_y, target_x = self.get_target_space()
-            player_result = self.game.attack_opponent(target_x, target_y)
-
+            if target_y != -1:
+                player_result = self.game.attack_opponent(target_x, target_y)
+            else:
+                player_result = "miss"
             if player_result == "miss":
                 input("You missed a space.")
             elif player_result == "hit":
@@ -69,7 +77,11 @@ class GameScreen(Screen):
                 input("The AI hit a boat.")
             elif ai_result == "sunk":
                 input("The AI sunk a boat.")
-
+            # print("Now:")
+            # print("\nAI perspective")
+            # self.controller.perspective_board.view()
+            # input()
+            # print("\n\n")
             win_condition = self.game.check_win_condition()
             if win_condition:
                 break
