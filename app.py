@@ -1,5 +1,6 @@
 from game_ui.start_screen import StartScreen
 from game_ui.board_setup_screen import BoardSetupScreen
+from game_ui.setup_screen import SetupScreen
 from game_ui.game_screen import GameScreen
 import sys
 
@@ -12,6 +13,9 @@ class App:
 
     def make_board_setup_screen(self):
         self.current_screen = BoardSetupScreen(self)
+
+    def make_setup_screen(self):
+        self.current_screen = SetupScreen(self)
 
     def make_game_screen(self, player_data: dict):
         self.current_screen = GameScreen(self, player_data)
