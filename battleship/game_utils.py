@@ -61,3 +61,9 @@ def tile_to_yx(tile: str) -> tuple[int, int]:
         raise ValueError(f"invalid coordinates for tile \"{tile}\"")
 
     return target_y, target_x
+
+def xy_to_cell(x, y) -> str:
+    return f"{chr(ord('A') + y)}{x + 1}"
+
+def yx_to_cell(y: int, x: int) -> str:
+    return xy_to_cell(x, y)
