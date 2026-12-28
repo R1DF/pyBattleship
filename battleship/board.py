@@ -1,4 +1,5 @@
 from .place import Place
+from rich import print as pprint
 
 class Board:
     def __init__(self):
@@ -14,6 +15,6 @@ class Board:
         for index, row in enumerate(self.grid):
             print(chr(char_index + index), "|", end=" ")
             for place in row:
-                print(place.view(), "|", end=" ")
+                pprint(place.view(), "|", end=" ")
             print()
 
