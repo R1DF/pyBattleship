@@ -1,5 +1,5 @@
 # from .ship import Ship
-from print_functions import blue, green, yellow, red
+from print_functions import blue, green, yellow, red, cyan
 
 class Place:
     def __init__(self, x: int, y: int):
@@ -16,6 +16,8 @@ class Place:
         match self.status:
             case "empty":
                 return blue("~~")
+            case "fail":
+                return cyan("**")
             case "stable":
                 return green("//")
             case "danger":
