@@ -11,14 +11,14 @@ class App:
     def make_start_screen(self):
         self.current_screen = StartScreen(self)
 
-    def make_board_setup_screen(self):
-        self.current_screen = BoardSetupScreen(self)
+    def make_board_setup_screen(self, *, is_quick=False):
+        self.current_screen = BoardSetupScreen(self, is_quick=is_quick)
 
     def make_setup_screen(self):
         self.current_screen = SetupScreen(self)
 
-    def make_game_screen(self, player_data: dict):
-        self.current_screen = GameScreen(self, player_data)
+    def make_game_screen(self, player_ships: list[list[tuple[int, int]]]):
+        self.current_screen = GameScreen(self, player_ships)
 
     def stop(self):
         if self.current_screen is not None:
