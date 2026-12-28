@@ -1,22 +1,32 @@
 from game_ui import Screen
-from battleship import Game, Player, tile_to_yx
+from battleship import Game, Player, tile_to_xy
 from ai.controller import Controller
-from print_functions import input_any_key
+from print_functions import input_any_key, clear
+
+
+def respond_to_attack_result(result: str, *, on_miss: str, on_hit: str, on_sunk: str):
+    match result:
+        case "miss":
+            input_any_key(on_miss)
+        case "hit":
+            input_any_key(on_hit)
+        case "sunk":
+            input_any_key(on_sunk)
 
 
 class GameScreen(Screen):
-    def __init__(self, master, player_data: dict):
+    def __init__(self, master, player_ships: list[list[tuple[int, int]]]):
         self.game = Game()
         self.player = None
         self.controller = None
-        self.link_player(player_data)
+        self.link_player(player_ships)
         self.link_ai()
         self.controller.randomise_ship_placements()
         super().__init__(master)
 
-    def link_player(self, player_data: dict):
+    def link_player(self, player_ships: list[list[tuple[int, int]]]):
         self.player = Player()
-        self.player.transfer_player_data(player_data)
+        self.player.transfer_player_data(player_ships)
         self.game.set_player(self.player)
 
     def link_ai(self):
@@ -26,72 +36,63 @@ class GameScreen(Screen):
     def get_target_space(self) -> tuple[int, int]:
         while True:
             raw_input = input("Enter target space (e.g. A8): ").upper().strip()
-            #
-            if raw_input == "":
-                return -1, -1
-            #
             try:
-                target_y, target_x = tile_to_yx(raw_input)
+                target_x, target_y = tile_to_xy(raw_input)
 
             except ValueError:
                 print("Please enter a valid target space.\n")
                 continue
 
-            if (target_y, target_x) in self.player.perspective_board.attempted_spots:
+            if (target_x, target_y) in self.player.perspective_board.attempted_spots:
                 print("Please enter a space which hasn't been attacked yet.\n")
                 continue
 
-            return target_y, target_x
-
+            return target_x, target_y
+        return -1, -1
 
     def draw(self):
         while True:
             # View
-            print(f"{self.player.name}: Board")
+            print(f"You: Board")
             self.player.board.view()
-            print("\nYour perspective") # AI: Board
+            print("\nAI: Board")
             self.player.perspective_board.view()
-            print("\n\nAI: board") # delete
-            self.controller.board.view()
-            print("\n\nAI: perspective")  # delete
-            self.controller.perspective_board.view()
 
-            # Getting player input
-            target_y, target_x = self.get_target_space()
-            if target_y != -1:
-                player_result = self.game.attack_opponent(target_x, target_y)
-            else:
-                player_result = "miss"
-            if player_result == "miss":
-                input("You missed a space.")
-            elif player_result == "hit":
-                input("You hit a boat.")
-            elif player_result == "sunk":
-                input("You sunk a boat.")
+            # Player attacks
+            target_x, target_y = self.get_target_space()
+            player_result = self.game.attack_opponent(target_x, target_y)
+            respond_to_attack_result(
+                player_result,
+                on_miss="You missed.",
+                on_hit="You hit a boat!",
+                on_sunk="You sunk a boat!"
+            )
 
-            # Getting AI input
-            ai_result = self.game.attack_player()
-            if ai_result == "miss":
-                input("The AI missed.")
-            elif ai_result == "hit":
-                input("The AI hit a boat.")
-            elif ai_result == "sunk":
-                input("The AI sunk a boat.")
-            # print("Now:")
-            # print("\nAI perspective")
-            # self.controller.perspective_board.view()
-            # input()
-            # print("\n\n")
-            win_condition = self.game.check_win_condition()
-            if win_condition:
+            # Verifying victory (Player)
+            if (win_condition := self.game.check_win_condition()) == "player":
                 break
 
-        if win_condition == "ai":
-            print("You lost! The AI sunk your entire fleet. L.")
-        else:
-            print("Congratulations, you won! You sank the AI's entire fleet.")
+            # AI attacks
+            ai_target_cell, ai_result = self.game.attack_player()
+            respond_to_attack_result(
+                ai_result,
+                on_miss=f"The AI attacked {ai_target_cell} and missed.",
+                on_hit=f"The AI attacked {ai_target_cell} and hit a boat!",
+                on_sunk=f"The AI sunk the boat on {ai_target_cell}!"
+            )
 
-        input_any_key("Press Enter to go to main menu.")
+            # Verifying victory (AI)
+            if win_condition := self.game.check_win_condition():
+                break
+
+            # Resetting board otherwise
+            clear()
+
+        if win_condition == "ai":
+            print("\nYou lost! The AI sunk your entire fleet.")
+        else:
+            print("\nCongratulations, you won! You sank the AI's entire fleet.")
+        input_any_key("Press any key to go back to the main menu.")
+
         self.is_running = False
         self.master.make_start_screen()
-
