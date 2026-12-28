@@ -1,20 +1,23 @@
 from battleship.board import Board
 from battleship.perspective_board import PerspectiveBoard
 from battleship.ship import Ship
-from battleship.game_utils import verify_locations, SHIP_TYPES, SHIP_LENGTHS
+from battleship.game_utils import verify_locations, get_ship_places, SHIP_LENGTHS
 import random
 import math
 
 
 def get_target_coordinates_from_probability_points(probability_points: list[list[float]]) -> tuple[int, int]:
+    contenders = []
     maximum = -math.inf
-    maximum_x, maximum_y = -1, -1
     for y in range(10):
         for x in range(10):
+            if probability_points[y][x] == maximum:
+                contenders.append((x, y))
+
             if probability_points[y][x] > maximum:
                 maximum = probability_points[y][x]
-                maximum_x, maximum_y = x, y
-    return maximum_x, maximum_y
+                contenders = [(x, y)]
+    return random.choice(contenders)
 
 
 class Controller:
@@ -23,33 +26,35 @@ class Controller:
         self.perspective_board: PerspectiveBoard = PerspectiveBoard()
         self.ships: list[Ship] = []
         self.attack_points = []
+        self.unchecked_places_weight = -1
+        self.distance_from_nearest_hit_weight = -1
+        self.randomness_weight = -1
+        self.neighbourhood_size = -1
+
+    def adjust_weights(self, configurations: dict[str, float | int]):
+        weights: list[float | int] = [configurations[f"{x}_WEIGHT"] for x in "UDR"]
+        sum_of_weights = sum(weights)
+        self.unchecked_places_weight = weights[0] / sum_of_weights
+        self.distance_from_nearest_hit_weight = weights[1] / sum_of_weights
+        self.randomness_weight = weights[2] / sum_of_weights
+
+    def adjust_neighbourhood_size(self, configurations: dict[str, float| int]):
+        self.neighbourhood_size = configurations["U_NEIGHBORHOOD_SIZE"]
 
     def randomise_ship_placements(self):
         occupied = []
-        for ship_type, length in zip(SHIP_TYPES, SHIP_LENGTHS):
+        for length in SHIP_LENGTHS:
             while True:
                 # Picking random spot
                 starting_y, starting_x = random.randint(0, 9), random.randint(0, 9)
-                is_horizontal = random.choice((True, False))
+                direction = random.choice(("r", "l", "d", "u"))
 
-                if verify_locations(starting_x, starting_y, length, is_horizontal, occupied):
+                if verify_locations(starting_x, starting_y, length, direction, occupied):
                     continue  # Randomise selection again
 
-                if is_horizontal:
-                    for i in range(length):
-                        occupied.append((starting_y, starting_x + i))
-                else:
-                    for i in range(length):
-                        occupied.append((starting_y + i, starting_x))
-
-                ship = Ship(self, ship_type, length)
-                ship.configure_placement_from_formatted(
-                    starting_y,
-                    starting_x,
-                    is_horizontal,
-                    length,
-                    self.board
-                )
+                ship_places = get_ship_places(starting_x, starting_y, length, direction)
+                ship = Ship(self, len(ship_places))
+                ship.configure_placements(ship_places, self.board)
                 self.ships.append(ship)
                 break
 
@@ -140,7 +145,7 @@ class Controller:
             for x in range(10):
                 # Logistic deduction
                 # Ignore already hit
-                if (y, x) in self.perspective_board.attempted_spots:
+                if (x, y) in self.perspective_board.attempted_spots:
                     row_probabilities.append(0.0)
                     continue
 
@@ -156,19 +161,17 @@ class Controller:
 
                 # Evaluating neighbors
                 unchecked_neighbours = self.evaluate_unchecked_neighbours(x, y)
-                probability = 0.65 * unchecked_neighbours / 24
-                # print("P", unchecked_neighbours, f"x {x}, y {y}")
+                probability = self.unchecked_places_weight * unchecked_neighbours / (math.pow(self.neighbourhood_size, 2) - 1)
 
                 # Evaluating proximity to known boats
                 proximity = self.perspective_board.get_distance_from_spot_to_nearest_hit_spot(x, y)
                 if proximity == -1:
-                    probability += 0.2
+                    probability += self.distance_from_nearest_hit_weight
                 else:
-                    probability += 0.2 * proximity / (9 * math.sqrt(2))
-                    # print("D", proximity/(9 * math.sqrt(2)))
+                    probability += self.distance_from_nearest_hit_weight * proximity / (9 * math.sqrt(2))
 
                 # Curveball
-                probability += 0.15 * random.uniform(-1, 1)
+                probability += self.randomness_weight * random.uniform(-1, 1)
                 row_probabilities.append(probability)
 
             factor_matrix.append(row_probabilities)
@@ -176,10 +179,4 @@ class Controller:
 
     def get_attack_coordinates(self) -> tuple[int, int]:
         probability_points = self.select_probability_points()
-        for row in probability_points:
-            for x in row:
-                print(f"{x:.4f}", end=", ")
-            print()
         return get_target_coordinates_from_probability_points(probability_points)
-        # self.perspective_board.attempted_spots.append((target_y, target_x))
-
