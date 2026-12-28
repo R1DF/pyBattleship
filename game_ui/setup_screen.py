@@ -14,10 +14,10 @@ class SetupScreen(Screen):
 
     def start(self):
         self.setting_choices = [
-            "Adjust U neighborhood size",
-            "Adjust U weight",
-            "Adjust D weight",
-            "Adjust R weight",
+            "U neighborhood size",
+            "U weight",
+            "D weight",
+            "R weight",
             "Save changes",
             "Return"
         ]
@@ -41,7 +41,7 @@ class SetupScreen(Screen):
         ).unsafe_ask())
         self.current_configurations["U_NEIGHBORHOOD_SIZE"] = NEIGHBOURHOOD_SIZES[size_index]
         print(self.current_configurations["U_NEIGHBORHOOD_SIZE"], self.latest_configurations["U_NEIGHBORHOOD_SIZE"])
-        # input_any_key()
+
     def adjust_weight(self, weight_of: str):
         while True:
             user = input("Enter relative weight: ").strip()
@@ -85,15 +85,15 @@ class SetupScreen(Screen):
     def draw(self):
         clear()
         neighbourhood_size = self.current_configurations.get("U_NEIGHBORHOOD_SIZE")
-        print("Your current configurations are as follows:\n")
-        print(f"Neighbourhood size: {neighbourhood_size}x{neighbourhood_size}")
+        print("For details, you are encouraged to browse the repository page to understand how the parameters affect the AI.\n\nYour current configurations are as follows:")
+        print(f"U neighbourhood size: {neighbourhood_size}x{neighbourhood_size}")
         for letter in "UDR":
-            print(f"{letter} relative weight: {self.current_configurations.get(f'{letter}_WEIGHT')}")
+            print(f"{letter} weight: {self.current_configurations.get(f'{letter}_WEIGHT')}")
         print()
 
         user_input = self.setting_choices.index(questionary.select(
             choices=self.setting_choices,
-            message="Enter an action:"
+            message="What would you like to adjust?"
         ).unsafe_ask())
 
         match user_input:
