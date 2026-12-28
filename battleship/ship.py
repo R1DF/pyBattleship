@@ -1,33 +1,17 @@
 from .board import Board
 from .perspective_board import PerspectiveBoard
-from .ship_types import ShipType
 
 class Ship:
-    def __init__(self, owner, ship_type: ShipType, length: int):
-        self.ship_type = ship_type
+    def __init__(self, owner, length: int):
         self.owner = owner
         self.locations = []
         self.remaining_units = length
         self.status = "stable"  # stable, damaged, sunk
 
-    def configure_placement_from_raw(self, starting_position: str, length: int, board: Board):
-        starting_y, starting_x, direction = tuple(starting_position)
-        starting_y, starting_x = int(starting_y), int(starting_x)
-        self.configure_placement_from_formatted(
-            starting_y, starting_x, direction == "h", length, board
-        )
-
-    def configure_placement_from_formatted(self, starting_y: int, starting_x: int, is_horizontal: bool, length: int, board: Board):
-        if is_horizontal:
-            for i in range(length):
-                board.grid[starting_y][starting_x + i].set_occupation(self)
-                self.locations.append((starting_y, starting_x + i))
-            return
-
-        for i in range(length):
-            board.grid[starting_y + i][starting_x].set_occupation(self)
-            self.locations.append((starting_y + i, starting_x))
-        self.remaining_units = length
+    def configure_placements(self, places_list: list[tuple[int, int]], board: Board):
+        for x, y in places_list:
+            self.locations.append((x, y))
+            board.grid[y][x].set_occupation(self)
 
     def is_sunk(self) -> bool:
         return self.status == "sunk"
@@ -36,7 +20,7 @@ class Ship:
         target_place = owner_board.grid[final_blow_y][final_blow_x]
         target_spot = enemy_perspective_board.grid[final_blow_y][final_blow_x]
 
-        for place_y, place_x in self.locations:
+        for place_x, place_y in self.locations:
             if place_x != final_blow_x or place_y != final_blow_y:
                 owner_board.grid[place_y][place_x].status = "sunk-retcon"
                 enemy_perspective_board.grid[place_y][place_x].status = "sunk-retcon"
@@ -49,7 +33,7 @@ class Ship:
         target_place = owner_board.grid[blow_y][blow_x]
         target_spot = enemy_perspective_board.grid[blow_y][blow_x]
 
-        for place_y, place_x in self.locations:
+        for place_x, place_y in self.locations:
             if place_x != blow_x or place_y != blow_y:
                 place = owner_board.grid[place_y][place_x]
                 if place.status == "stable":
