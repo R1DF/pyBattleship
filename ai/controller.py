@@ -172,7 +172,7 @@ class Controller:
 
                 # Curveball
                 probability += self.randomness_weight * random.uniform(-1, 1)
-                row_probabilities.append(probability)
+                row_probabilities.append(max(0.0, probability))
 
             factor_matrix.append(row_probabilities)
         return factor_matrix
