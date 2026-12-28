@@ -1,6 +1,9 @@
 from . import Screen
-from print_functions import clear
+from print_functions import clear, input_any_key
 import questionary
+import webbrowser
+
+REPOSITORY_URL = "https://github.com/R1DF/pyBattleship"
 
 class StartScreen(Screen):
     def __init__(self, master):
@@ -9,15 +12,18 @@ class StartScreen(Screen):
     def start(self):
         self.choices = [
             "Play",
-            "Setup",
+            "Quick start",
+            "Configure bot",
+            "Open repository",
             "Quit"
         ]
 
     def draw(self):
         clear()
+        print("Welcome to pyBattleship!\nThis project showcases a bot you can play battleship against.\n")
         user_input = self.choices.index(questionary.select(
             choices=self.choices,
-            message="Enter an action:"
+            message="What would you like to do?"
         ).unsafe_ask())
 
         match user_input:
@@ -26,7 +32,14 @@ class StartScreen(Screen):
                 self.master.make_board_setup_screen()
             case 1:
                 self.is_running = False
-                self.master.make_setup_screen()
+                self.master.make_board_setup_screen(is_quick=True)
             case 2:
+                self.is_running = False
+                self.master.make_setup_screen()
+            case 3:
+                webbrowser.open_new_tab(REPOSITORY_URL)
+                print("The URL has been opened in your preferred web browser.")
+                input_any_key("Press any key to continue.")
+            case 4:
                 self.is_running = False
                 self.master.stop()
