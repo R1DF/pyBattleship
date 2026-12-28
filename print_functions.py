@@ -1,10 +1,13 @@
-import os
 import readchar
 from colorama import Fore, Style
 
+RIGHT_ARROW_UNICODE = "\u2192"
+DOWN_ARROW_UNICODE = "\u2193"
+LEFT_ARROW_UNICODE = "\u2190"
+UP_ARROW_UNICODE = "\u2191"
 
 def clear():
-    os.system("cls" if os.name == "nt" else "clear")
+    print("\033[2J\033[H", end="")
 
 def blue(text: str) -> str:
     return f"{Fore.BLUE}{text}{Style.RESET_ALL}"
@@ -21,7 +24,17 @@ def yellow(text: str) -> str:
 def magenta(text: str) -> str:
     return f"{Fore.MAGENTA}{text}{Style.RESET_ALL}"
 
+def cyan(text: str) -> str:
+    return f"{Fore.CYAN}{text}{Style.RESET_ALL}"
+
 def input_any_key(text: str = "") -> str:
     if text:
         print(f"{text}")
     return readchar.readchar()
+
+def view_probability_points(probability_points: list[list[float]]):
+    # This function is useful for development purposes.
+    for row in probability_points:
+        for x in row:
+            print(f"{x:.4f}", end=", ")
+        print()
