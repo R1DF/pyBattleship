@@ -25,7 +25,6 @@ class Controller:
         self.board: Board = Board()
         self.perspective_board: PerspectiveBoard = PerspectiveBoard()
         self.ships: list[Ship] = []
-        self.attack_points = []
         self.unchecked_places_weight = -1
         self.distance_from_nearest_hit_weight = -1
         self.randomness_weight = -1
