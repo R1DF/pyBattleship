@@ -34,12 +34,12 @@ class PerspectiveBoard:
             return False
         return self.grid[target_y][target_x].status == "unresolved"
 
-    def get_distance_from_place_to_nearest_hit_spot(self, target_x: int, target_y: int) -> float:
+    def get_distance_from_place_to_nearest_ship_spot(self, target_x: int, target_y: int) -> float:
         no_spots = True
         distance = math.inf
         for row in self.grid:
             for spot in row:
-                if spot.status == "hit":
+                if spot.status in ["hit", "sunk", "sunk-retcon"]:
                     no_spots = False
                     current_distance = math.pow(target_x - spot.x, 2) + math.pow(target_y - spot.y, 2)
                     if current_distance < distance:
