@@ -53,6 +53,7 @@ class Controller:
                     continue  # Randomise selection again
 
                 ship_places = get_ship_places(starting_x, starting_y, length, direction)
+                occupied.extend(ship_places)
                 ship = Ship(self, len(ship_places))
                 ship.configure_placements(ship_places, self.board)
                 self.ships.append(ship)
@@ -164,8 +165,8 @@ class Controller:
                 unchecked_neighbours = self.evaluate_unchecked_neighbours(x, y)
                 heuristic_score = self.unchecked_places_weight * unchecked_neighbours / ((self.neighbourhood_size ** 2) - 1)
 
-                # D: Distance to the closest hit ship (proximity to known boats)
-                proximity = self.perspective_board.get_distance_from_place_to_nearest_hit_spot(x, y)
+                # D: Distance to the closest known ship spot (proximity to known ships)
+                proximity = self.perspective_board.get_distance_from_place_to_nearest_ship_spot(x, y)
                 if proximity == -1:
                     heuristic_score += self.distance_from_nearest_hit_weight
                 else:
