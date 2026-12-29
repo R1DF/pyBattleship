@@ -61,7 +61,7 @@ class Controller:
     def select_progressing_point(self):
         return [x for x in self.attack_points if x.status == "progressing"]
 
-    def evaluate_potential_boats(self, spot_x: int, spot_y: int) -> int:
+    def evaluate_potential_ships(self, spot_x: int, spot_y: int) -> int:
         potential_boats = 0
 
         # Stretches in X
@@ -108,75 +108,76 @@ class Controller:
         return potential_boats
 
     def evaluate_unchecked_neighbours(self, spot_x: int, spot_y: int) -> int:
-        checked_count = 0
+        unchecked_count = 0
 
         # Sorting out stretches
-        if spot_x < 2:
+        if spot_x < (self.neighbourhood_size // 2):
             left_stretch = spot_x
-            right_stretch = 4 - left_stretch
-        elif spot_x > 7:
+            right_stretch = self.neighbourhood_size - left_stretch - 1
+        elif spot_x > 9 - (self.neighbourhood_size // 2):
             right_stretch = 9 - spot_x
-            left_stretch = 4 - right_stretch
+            left_stretch = self.neighbourhood_size - right_stretch - 1
         else:
-            left_stretch = 2
-            right_stretch = 2
+            left_stretch = self.neighbourhood_size // 2
+            right_stretch = self.neighbourhood_size // 2
 
-        if spot_y < 2:
+        if spot_y < (self.neighbourhood_size // 2):
             up_stretch = spot_y
-            down_stretch = 4 - up_stretch
-        elif spot_y > 7:
+            down_stretch = self.neighbourhood_size - up_stretch - 1
+        elif spot_y > 9 - (self.neighbourhood_size // 2):
             down_stretch = 9 - spot_y
-            up_stretch = 4 - down_stretch
+            up_stretch = self.neighbourhood_size - down_stretch - 1
         else:
-            down_stretch = 2
-            up_stretch = 2
+            down_stretch = self.neighbourhood_size // 2
+            up_stretch = self.neighbourhood_size // 2
 
         for i in range(spot_y - up_stretch, spot_y + down_stretch + 1):
             for j in range(spot_x - left_stretch, spot_x + right_stretch + 1):
                 if (i != spot_y or j != spot_x) and self.perspective_board.has_unchecked_spot_at_coordinates(j, i):
-                    checked_count += 1
+                    unchecked_count += 1
 
-        return checked_count
+        return unchecked_count
 
-    def select_probability_points(self):
+    def calculate_heuristics(self) -> list[list[float]]:
         factor_matrix = []
         for y in range(10):
-            row_probabilities = []
+            row_heuristic_scores = []
             for x in range(10):
                 # Logistic deduction
-                # Ignore already hit
+                # Ignore already hit ships (this is possible as there are no ships with unit length)
                 if (x, y) in self.perspective_board.attempted_spots:
-                    row_probabilities.append(0.0)
+                    row_heuristic_scores.append(0.0)
                     continue
 
-                # Neighbours hit space -> immediate override to 1
+                # Neighbours hit ship -> immediate override to 1
                 if self.perspective_board.neighbours_hit_space(x, y):
-                    row_probabilities.append(1.0)
+                    row_heuristic_scores.append(1.0)
                     continue
 
-                # Cannot border a boat -> immediate override to 0
-                if not self.evaluate_potential_boats(x, y):
-                    row_probabilities.append(0.0)
+                # Cannot border a ship -> immediate override to 0
+                if not self.evaluate_potential_ships(x, y):
+                    row_heuristic_scores.append(0.0)
                     continue
 
-                # Evaluating neighbors
+                # Evaluating neighbors: apply general heuristic formula here
+                # U: Number of unchecked spots in neighbourhood
                 unchecked_neighbours = self.evaluate_unchecked_neighbours(x, y)
-                probability = self.unchecked_places_weight * unchecked_neighbours / (math.pow(self.neighbourhood_size, 2) - 1)
+                heuristic_score = self.unchecked_places_weight * unchecked_neighbours / ((self.neighbourhood_size ** 2) - 1)
 
-                # Evaluating proximity to known boats
-                proximity = self.perspective_board.get_distance_from_spot_to_nearest_hit_spot(x, y)
+                # D: Distance to the closest hit ship (proximity to known boats)
+                proximity = self.perspective_board.get_distance_from_place_to_nearest_hit_spot(x, y)
                 if proximity == -1:
-                    probability += self.distance_from_nearest_hit_weight
+                    heuristic_score += self.distance_from_nearest_hit_weight
                 else:
-                    probability += self.distance_from_nearest_hit_weight * proximity / (9 * math.sqrt(2))
+                    heuristic_score += self.distance_from_nearest_hit_weight * proximity / (9 * math.sqrt(2))
 
-                # Curveball
-                probability += self.randomness_weight * random.uniform(-1, 1)
-                row_probabilities.append(max(0.0, probability))
+                # R: Randomness factor
+                heuristic_score += self.randomness_weight * random.uniform(-1, 1)
+                row_heuristic_scores.append(max(0.0, heuristic_score))
 
-            factor_matrix.append(row_probabilities)
+            factor_matrix.append(row_heuristic_scores)
         return factor_matrix
 
     def get_attack_coordinates(self) -> tuple[int, int]:
-        probability_points = self.select_probability_points()
+        probability_points = self.calculate_heuristics()
         return get_target_coordinates_from_probability_points(probability_points)
