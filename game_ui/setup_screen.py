@@ -14,7 +14,7 @@ class SetupScreen(Screen):
 
     def start(self):
         self.setting_choices = [
-            "U neighborhood size",
+            "Neighbourhood length (N)",
             "U weight",
             "D weight",
             "R weight",
@@ -39,8 +39,7 @@ class SetupScreen(Screen):
             choices=choices,
             message="Select neighbourhood size:"
         ).unsafe_ask())
-        self.current_configurations["U_NEIGHBORHOOD_SIZE"] = NEIGHBOURHOOD_SIZES[size_index]
-        print(self.current_configurations["U_NEIGHBORHOOD_SIZE"], self.latest_configurations["U_NEIGHBORHOOD_SIZE"])
+        self.current_configurations["N"] = NEIGHBOURHOOD_SIZES[size_index]
 
     def adjust_weight(self, weight_of: str):
         while True:
@@ -58,25 +57,19 @@ class SetupScreen(Screen):
             self.current_configurations[f"{weight_of}_WEIGHT"] = weight
             return
 
-    def weights_are_relatively_equal(self, key_1: str, key_2: str) -> bool:
-        if self.current_configurations[key_1] == 0:
-            return self.latest_configurations[key_1] == 0
-
-        if self.latest_configurations[key_1] == 0:
-            return self.current_configurations[key_1] == 0
-
-        else:
-            quotient_1 = self.current_configurations[key_1] / self.latest_configurations[key_1]
-            quotient_2 = self.current_configurations[key_2] / self.latest_configurations[key_2]
-            return abs(quotient_1 - quotient_2) < 1e-5
-
     def are_weights_equivalent(self) -> bool:
-        condition_1 = self.weights_are_relatively_equal("U_WEIGHT", "D_WEIGHT")
-        condition_2 = self.weights_are_relatively_equal("U_WEIGHT", "R_WEIGHT")
-        return condition_1 and condition_2
+        if not self.valid_to_save():
+            return False
+
+        current_sum = sum(self.current_configurations[f"{x}_WEIGHT"] for x in "UDR")
+        latest_sum = sum(self.latest_configurations[f"{x}_WEIGHT"] for x in "UDR")
+        return all(
+            self.current_configurations[f"{x}_WEIGHT"] * latest_sum == self.latest_configurations[f"{x}_WEIGHT"] * current_sum
+            for x in "UDR"
+        )
 
     def are_configurations_equivalent(self) -> bool:
-        return self.are_weights_equivalent() and self.current_configurations["U_NEIGHBORHOOD_SIZE"] == self.latest_configurations["U_NEIGHBORHOOD_SIZE"]
+        return self.are_weights_equivalent() and self.current_configurations["N"] == self.latest_configurations["N"]
 
     def valid_to_save(self) -> bool:
         total = sum(self.current_configurations[f"{x}_WEIGHT"] for x in "UDR")
@@ -84,7 +77,7 @@ class SetupScreen(Screen):
 
     def draw(self):
         clear()
-        neighbourhood_size = self.current_configurations.get("U_NEIGHBORHOOD_SIZE")
+        neighbourhood_size = self.current_configurations.get("N")
         print("For details, you are encouraged to browse the repository page to understand how the parameters affect the AI.\n\nYour current configurations are as follows:")
         print(f"U neighbourhood size: {neighbourhood_size}x{neighbourhood_size}")
         for letter in "UDR":

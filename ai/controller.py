@@ -39,7 +39,7 @@ class Controller:
         self.randomness_weight = weights[2] / sum_of_weights
 
     def adjust_neighbourhood_size(self, configurations: dict[str, float| int]):
-        self.neighbourhood_size = configurations["U_NEIGHBORHOOD_SIZE"]
+        self.neighbourhood_size = configurations["N"]
 
     def randomise_ship_placements(self):
         occupied = []
