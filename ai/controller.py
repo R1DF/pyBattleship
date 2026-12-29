@@ -6,16 +6,16 @@ import random
 import math
 
 
-def get_target_coordinates_from_probability_points(probability_points: list[list[float]]) -> tuple[int, int]:
+def get_target_coordinates_from_heuristic_scores_matrix(heuristic_scores_matrix: list[list[float]]) -> tuple[int, int]:
     contenders = []
     maximum = -math.inf
     for y in range(10):
         for x in range(10):
-            if probability_points[y][x] == maximum:
+            if heuristic_scores_matrix[y][x] == maximum:
                 contenders.append((x, y))
 
-            if probability_points[y][x] > maximum:
-                maximum = probability_points[y][x]
+            if heuristic_scores_matrix[y][x] > maximum:
+                maximum = heuristic_scores_matrix[y][x]
                 contenders = [(x, y)]
     return random.choice(contenders)
 
@@ -140,24 +140,24 @@ class Controller:
         return unchecked_count
 
     def calculate_heuristics(self) -> list[list[float]]:
-        factor_matrix = []
+        heuristic_scores_matrix = []
         for y in range(10):
-            row_heuristic_scores = []
+            heuristic_scores_row = []
             for x in range(10):
                 # Logistic deduction
                 # Already attacked cell -> immediate override to -1 (guarantees already attempted spaces are NEVER considered)
                 if (x, y) in self.perspective_board.attempted_spots:
-                    row_heuristic_scores.append(-1.0)
+                    heuristic_scores_row.append(-1.0)
                     continue
 
                 # Neighbours hit ship -> immediate override to 1
                 if self.perspective_board.neighbours_hit_space(x, y):
-                    row_heuristic_scores.append(1.0)
+                    heuristic_scores_row.append(1.0)
                     continue
 
                 # Cannot border a ship -> immediate override to 0
                 if not self.evaluate_potential_ships(x, y):
-                    row_heuristic_scores.append(0.0)
+                    heuristic_scores_row.append(0.0)
                     continue
 
                 # Evaluating neighbors: apply general heuristic formula here
@@ -174,11 +174,11 @@ class Controller:
 
                 # R: Randomness factor
                 heuristic_score += self.randomness_weight * random.uniform(-1, 1)
-                row_heuristic_scores.append(max(0.0, heuristic_score))
+                heuristic_scores_row.append(max(0.0, heuristic_score))
 
-            factor_matrix.append(row_heuristic_scores)
-        return factor_matrix
+            heuristic_scores_matrix.append(heuristic_scores_row)
+        return heuristic_scores_matrix
 
     def get_attack_coordinates(self) -> tuple[int, int]:
-        probability_points = self.calculate_heuristics()
-        return get_target_coordinates_from_probability_points(probability_points)
+        heuristic_scores_matrix = self.calculate_heuristics()
+        return get_target_coordinates_from_heuristic_scores_matrix(heuristic_scores_matrix)
