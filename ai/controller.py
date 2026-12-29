@@ -145,9 +145,9 @@ class Controller:
             row_heuristic_scores = []
             for x in range(10):
                 # Logistic deduction
-                # Ignore already hit ships (this is possible as there are no ships with unit length)
+                # Already attacked cell -> immediate override to -1 (guarantees already attempted spaces are NEVER considered)
                 if (x, y) in self.perspective_board.attempted_spots:
-                    row_heuristic_scores.append(0.0)
+                    row_heuristic_scores.append(-1.0)
                     continue
 
                 # Neighbours hit ship -> immediate override to 1
