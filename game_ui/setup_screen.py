@@ -10,9 +10,6 @@ class SetupScreen(Screen):
     def __init__(self, master):
         self.latest_configurations = get_configurations()
         self.current_configurations = self.latest_configurations.copy()
-        super().__init__(master)
-
-    def start(self):
         self.setting_choices = [
             "Neighbourhood length (N)",
             "U weight",
@@ -21,6 +18,7 @@ class SetupScreen(Screen):
             "Save changes",
             "Return"
         ]
+        super().__init__(master)
 
     def save_changes(self):
         # Getting simplest weight representations
@@ -52,6 +50,10 @@ class SetupScreen(Screen):
                 weight = int(user)
             except ValueError:
                 print("Please enter a valid number.\n")
+                continue
+
+            if weight < 0:
+                print("Your weight must not be a negative number.\n")
                 continue
 
             self.current_configurations[f"{weight_of}_WEIGHT"] = weight
@@ -111,23 +113,21 @@ class SetupScreen(Screen):
                 input_any_key("Press any key to continue.")
 
             case 5:
-                must_return = False
+                must_stay = False
                 if not self.are_configurations_equivalent():
                     if not self.valid_to_save():
-                        if questionary.select(
+                        must_stay = questionary.select(
                             choices=["No", "Yes"],
                             message="Your choices cannot be saved because the relative weights cannot add up to zero.\nReturn anyway?"
-                        ).unsafe_ask() == "Yes":
-                            self.is_running = False
-                            self.master.make_start_screen()
-                        else:
-                            must_return = True
+                        ).unsafe_ask() == "No"
+
                     else:
                         if questionary.select(
                             choices=["No", "Yes"],
                             message="Do you want to save your changes?"
                         ).unsafe_ask() == "Yes":
                             self.save_changes()
-                if not must_return:
-                    self.is_running = False
-                    self.master.make_start_screen()
+                if not must_stay:
+                    self.transfer("start")
+                    # self.is_running = False
+                    # self.master.make_start_screen()
