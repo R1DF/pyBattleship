@@ -1,5 +1,4 @@
-from battleship.board import Board
-from battleship.perspective_board import PerspectiveBoard
+from battleship.side import Side
 from battleship.ship import Ship
 from battleship.game_utils import verify_locations, get_ship_places, SHIP_LENGTHS
 import random
@@ -20,15 +19,27 @@ def get_target_coordinates_from_heuristic_scores_matrix(heuristic_scores_matrix:
     return random.choice(contenders)
 
 
-class Controller:
+def make_ship_tracker() -> dict[int, int]:
+    tracker = {}
+    for length in SHIP_LENGTHS:
+        if length not in tracker:
+            tracker[length] = 1
+        else:
+            tracker[length] += 1
+    return tracker
+
+
+class Controller(Side):
     def __init__(self):
-        self.board: Board = Board()
-        self.perspective_board: PerspectiveBoard = PerspectiveBoard()
-        self.ships: list[Ship] = []
+        super().__init__()
         self.unchecked_places_weight = -1
         self.distance_from_nearest_hit_weight = -1
         self.randomness_weight = -1
         self.neighbourhood_size = -1
+        self.ship_tracker = make_ship_tracker()
+
+    def minimum_possible_length_from_tracker(self) -> int:
+        return min(length for length, times in self.ship_tracker.items() if times) # times cannot be negative
 
     def adjust_weights(self, configurations: dict[str, float | int]):
         weights: list[float | int] = [configurations[f"{x}_WEIGHT"] for x in "UDR"]
@@ -58,12 +69,7 @@ class Controller:
                 self.ships.append(ship)
                 break
 
-    def select_progressing_point(self):
-        return [x for x in self.attack_points if x.status == "progressing"]
-
-    def evaluate_potential_ships(self, spot_x: int, spot_y: int) -> int:
-        potential_boats = 0
-
+    def could_occupy_ship(self, spot_x: int, spot_y: int) -> bool:
         # Stretches in X
         left_x_of_attention = spot_x
         right_x_of_attention = spot_x
@@ -102,10 +108,8 @@ class Controller:
                 up_y_of_attention += 1
         y_stretch_distance = up_y_of_attention - down_y_of_attention + 1
 
-        for length in SHIP_LENGTHS:
-            if length <= x_stretch_distance or length <= y_stretch_distance:
-                potential_boats += 1
-        return potential_boats
+        length = self.minimum_possible_length_from_tracker()
+        return length <= x_stretch_distance or length <= y_stretch_distance
 
     def evaluate_unchecked_neighbours(self, spot_x: int, spot_y: int) -> int:
         unchecked_count = 0
@@ -154,9 +158,9 @@ class Controller:
                     heuristic_scores_row.append(1.0)
                     continue
 
-                # Cannot border a ship -> immediate override to 0
-                if not self.evaluate_potential_ships(x, y):
-                    heuristic_scores_row.append(0.0)
+                # Cannot border a ship -> immediate override to -1
+                if not self.could_occupy_ship(x, y):
+                    heuristic_scores_row.append(-1.0)
                     continue
 
                 # Evaluating neighbors: apply general heuristic formula here
@@ -177,6 +181,9 @@ class Controller:
 
             heuristic_scores_matrix.append(heuristic_scores_row)
         return heuristic_scores_matrix
+
+    def adjust_ship_tracker(self, sunk_ship: Ship):
+        self.ship_tracker[sunk_ship.length] -= 1
 
     def get_attack_coordinates(self) -> tuple[int, int]:
         heuristic_scores_matrix = self.calculate_heuristics()
