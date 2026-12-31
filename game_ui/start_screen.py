@@ -1,8 +1,8 @@
-import questionary
 import webbrowser
+import questionary
+from typing import Any, TYPE_CHECKING
 from . import Screen
 from print_functions import clear, input_any_key
-from typing import Any, TYPE_CHECKING
 
 
 if TYPE_CHECKING:

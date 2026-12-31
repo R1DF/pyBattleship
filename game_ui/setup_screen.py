@@ -1,9 +1,9 @@
-import questionary
 import math
+import questionary
+from typing import TYPE_CHECKING
 from . import Screen
 from print_functions import clear, input_any_key
 from conf_loader import get_configurations, save_configurations
-from typing import TYPE_CHECKING
 
 
 if TYPE_CHECKING:

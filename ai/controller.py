@@ -1,9 +1,10 @@
+import random
+import math
+
 from battleship.side import Side
 from battleship.ship import Ship
 from battleship.game_utils import verify_locations, get_ship_places, SHIP_LENGTHS
 from type_aliases import Coordinate, Configurations
-import random
-import math
 
 
 def get_target_coordinates_from_heuristic_scores_matrix(heuristic_scores_matrix: list[list[float]]) -> Coordinate:

@@ -1,6 +1,8 @@
-from app import App
-import colorama
 import sys
+
+import colorama
+
+from app import App
 
 
 if __name__ == "__main__":

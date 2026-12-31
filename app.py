@@ -5,6 +5,7 @@ from game_ui.setup_screen import SetupScreen
 from game_ui.game_screen import GameScreen
 from type_aliases import ShipPlacement
 
+
 class App:
     def __init__(self):
         self.current_screen: Screen | None = None
@@ -29,6 +30,3 @@ class App:
 
     def make_game_screen(self, player_ships: list[ShipPlacement]) -> None:
         self.current_screen = GameScreen(self, player_ships)
-
-
-

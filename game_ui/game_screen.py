@@ -1,8 +1,8 @@
+from typing import TYPE_CHECKING
 from game_ui import Screen
 from battleship import Game, Player, tile_to_xy
 from ai.controller import Controller
 from print_functions import input_any_key, clear
-from typing import TYPE_CHECKING
 from type_aliases import AttackResult, Coordinate, ShipPlacement
 
 
@@ -24,6 +24,7 @@ def link_player(player_ships: list[ShipPlacement]) -> Player:
     player = Player()
     player.transfer_player_data(player_ships)
     return player
+
 
 def link_ai() -> Controller:
     controller = Controller()

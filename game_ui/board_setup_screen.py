@@ -1,9 +1,9 @@
 import random
 import questionary
+from typing import TYPE_CHECKING
 from game_ui import Screen
 from print_functions import clear, magenta, blue, input_any_key
 from battleship.game_utils import verify_locations, get_ship_places, tile_to_xy, SHIP_LENGTHS, DIRECTION_CHOICES
-from typing import TYPE_CHECKING
 from type_aliases import Coordinate, ShipPlacement, Direction
 
 
@@ -47,6 +47,7 @@ def prompt_ship_places(position: int, length: int, occupied: list[Coordinate]) -
         break
     return get_ship_places(starting_x, starting_y, length, direction)
 
+
 def show_sample_board(occupied: list[Coordinate] | None = None) -> None:
     if occupied is None:
         occupied = []
@@ -81,6 +82,7 @@ def get_player_ships() -> list[ShipPlacement]:
         clear()
     return ships
 
+
 def randomise_ship_placements() -> tuple[list[Coordinate], list[ShipPlacement]]:
     ships = []
     occupied_spaces = []
@@ -99,6 +101,7 @@ def randomise_ship_placements() -> tuple[list[Coordinate], list[ShipPlacement]]:
             break
     return occupied_spaces, ships
 
+
 class BoardSetupScreen(Screen):
     def __init__(self, master: App, is_quick: bool = False):
         self.is_quick = is_quick
@@ -116,4 +119,3 @@ class BoardSetupScreen(Screen):
             clear()
 
         self.transfer("game", player_ships)
-

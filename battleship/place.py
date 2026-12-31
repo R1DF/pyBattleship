@@ -1,5 +1,5 @@
-from print_functions import blue, green, yellow, red, cyan
 from typing import TYPE_CHECKING
+from print_functions import blue, green, yellow, red, cyan
 from type_aliases import PlaceStatus
 
 

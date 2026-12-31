@@ -1,7 +1,7 @@
+from typing import TYPE_CHECKING
 from .board import Board
 from .perspective_board import PerspectiveBoard
-from typing import TYPE_CHECKING
-from type_aliases import ShipPlacement, ShipStatus, Coordinate
+from type_aliases import ShipStatus, Coordinate
 
 
 if TYPE_CHECKING:

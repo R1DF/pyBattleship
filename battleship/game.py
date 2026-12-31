@@ -1,9 +1,9 @@
+from typing import TYPE_CHECKING
 from .player import Player
 from .board import Board
 from .perspective_board import PerspectiveBoard
 from .game_utils import xy_to_cell
 from conf_loader import get_configurations
-from typing import TYPE_CHECKING
 from type_aliases import AttackResult, Winner, Configurations
 
 
@@ -54,8 +54,7 @@ class Game:
     def attack_player(self) -> tuple[str, AttackResult]:
         target_x, target_y = self.ai.get_attack_coordinates()
         cell = xy_to_cell(target_x, target_y)
-        outcome  = attack(target_x, target_y, self.player.board, self.ai.perspective_board)
+        outcome = attack(target_x, target_y, self.player.board, self.ai.perspective_board)
         if outcome == "sunk":
             self.ai.adjust_ship_tracker(self.player.board.get_place(target_x, target_y).occupier)
         return cell, outcome
-

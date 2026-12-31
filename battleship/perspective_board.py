@@ -1,7 +1,6 @@
+import math
 from .spot import Spot
 from .board import Board
-from type_aliases import Coordinate
-import math
 
 
 class PerspectiveBoard:
@@ -67,4 +66,3 @@ class PerspectiveBoard:
             for spot in row:
                 print(spot.view(), "| ", end="")
             print()
-
