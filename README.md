@@ -39,7 +39,7 @@ Weights should be whole numbers of 0 or more. Setting a weight to 0 makes the AI
 Setting R's weight to 0 removes the randomness from each cell's score. The AI still picks at random when several cells tie for the highest score, so its moves can vary between games nonetheless.
 
 # Running the project
-This project was developed on Python 3.15, and its syntax requires Python 3.10 or newer.
+This project was developed on Python 3.15, and its syntax requires Python 3.14 or newer.
 The following non-standard libraries are used:
 * `questionary`
 * `colorama`
