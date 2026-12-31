@@ -7,6 +7,16 @@ import sys
 class App:
     def __init__(self):
         self.current_screen = None
+        self.current = ""
+
+    def run(self):
+        self.make_start_screen()
+
+        while self.current_screen is not None:
+            self.current_screen.run()
+
+    def halt(self):
+        self.current_screen = None
 
     def make_start_screen(self):
         self.current_screen = StartScreen(self)
@@ -20,8 +30,5 @@ class App:
     def make_game_screen(self, player_ships: list[list[tuple[int, int]]]):
         self.current_screen = GameScreen(self, player_ships)
 
-    def stop(self):
-        if self.current_screen is not None:
-            self.current_screen = None
-        sys.exit()
+
 
