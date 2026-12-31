@@ -57,6 +57,8 @@ pip install -r requirements.txt
 python main.py
 ```
 
+You may also check the **Releases** tab if you wish to try this project without Python.
+
 # Contributions
 Please understand that this is entirely a personal project. Although I intend to keep it public, I do **not** accept contributions.
 If you find a logical error and wish to fix it, please create an issue instead. I will (at least, attempt to) fix the problem myself. I will give credit if you do.
