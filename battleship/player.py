@@ -1,14 +1,9 @@
-from .board import Board
-from .perspective_board import PerspectiveBoard
 from .ship import Ship
-# from .ship_types import ShipType
-from .game_utils import SHIP_NAMES, SHIP_LENGTHS
+from .side import Side
 
-class Player:
+class Player(Side):
     def __init__(self):
-        self.board = Board()
-        self.perspective_board = PerspectiveBoard()
-        self.ships = []
+        super().__init__()
 
     def transfer_player_data(self, player_ships: list[list[tuple[int, int]]]):
         # Carrier
