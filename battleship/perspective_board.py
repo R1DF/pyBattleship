@@ -9,6 +9,9 @@ class PerspectiveBoard:
         self.linked_board = None
         self.attempted_spots = []
 
+    def get_spot(self, target_x: int, target_y: int) -> Spot:
+        return self.grid[target_y][target_x]
+
     def neighbours_hit_space(self, target_x: int, target_y: int) -> bool:
         if target_x < 9:
             if self.grid[target_y][target_x + 1].status == "hit":
