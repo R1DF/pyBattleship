@@ -24,6 +24,7 @@ def verify_locations(starting_x: int, starting_y: int, length: int, direction: s
     # 1 - goes beyond board
     # 2 - passes occupied space
     # 0 - OK
+
     x_sign, y_sign = 0, 0
     match direction:
         case "u":
@@ -67,23 +68,6 @@ def get_ship_places(starting_x: int, starting_y: int, length: int, direction: st
             y_sign = 0
 
     return [(starting_x + (i * x_sign), starting_y + (i * y_sign)) for i in range(length)]
-
-    # if direction in "rl":
-    #     for i in range(length):
-    #         if starting_x + i >= 10:
-    #             return 1
-    #
-    #         if (starting_y, starting_x + i) in occupied:
-    #             return 2
-    #     return 0
-    #
-    # for i in range(length):
-    #     if starting_y + i >= 10:
-    #         return 1
-    #
-    #     if (starting_y + i, starting_x) in occupied:
-    #         return 2
-    # return 0
 
 def tile_to_xy(tile: str) -> tuple[int, int]:
     length = len(tile)
