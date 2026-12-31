@@ -16,6 +16,10 @@ def prompt_ship_places(position: int, length: int, occupied: list[tuple[int]]) -
             print("Please enter a valid tile.\n")
             continue
 
+        if (starting_x, starting_y) in occupied:
+            print("This space is occupied.\n")
+            continue
+
         direction = DIRECTION_CHOICES[questionary.select(
             choices=DIRECTION_CHOICES.keys(),
             message=f"Select the direction in which you wish to orient your ship:"
@@ -26,15 +30,14 @@ def prompt_ship_places(position: int, length: int, occupied: list[tuple[int]]) -
             continue
 
         status = verify_locations(starting_x, starting_y, length, direction, occupied)
-        if status == 1:
-            print(f"The cannot go beyond the board.\n")
-            continue
-
-        elif status == 2:
-            print(f"The ship crosses an occupied space.\n")
-            continue
+        match status:
+            case 1:
+                print(f"The ship cannot go beyond the board.\n")
+                continue
+            case 2:
+                print(f"The ship crosses an occupied space.\n")
+                continue
         break
-
     return get_ship_places(starting_x, starting_y, length, direction)
 
 def show_sample_board(occupied: list[tuple] | None = None):
@@ -105,5 +108,7 @@ class BoardSetupScreen(Screen):
             input_any_key("Press any key to start the game.")
             clear()
 
-        self.is_running = False
-        self.master.make_game_screen(player_ships)
+        self.transfer("game", player_ships)
+
+        # self.is_running = False
+        # self.master.make_game_screen(player_ships)

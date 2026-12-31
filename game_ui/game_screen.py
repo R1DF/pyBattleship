@@ -94,5 +94,7 @@ class GameScreen(Screen):
             print("\nCongratulations, you won! You sank the AI's entire fleet.")
         input_any_key("Press any key to go back to the main menu.")
 
-        self.is_running = False
-        self.master.make_start_screen()
+        return self.transfer("start")
+        # self.is_running = False
+        # self.master.make_start_screen()
+        # return
