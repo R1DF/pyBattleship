@@ -1,4 +1,5 @@
 from print_functions import RIGHT_ARROW_UNICODE, DOWN_ARROW_UNICODE, LEFT_ARROW_UNICODE, UP_ARROW_UNICODE
+from type_aliases import Coordinate, ShipPlacement, Direction
 
 SHIP_NAMES = (
     "carrier",
@@ -19,8 +20,8 @@ DIRECTION_CHOICES = {
 }
 
 
-def verify_locations(starting_x: int, starting_y: int, length: int, direction: str,
-                     occupied_spaces: list[tuple]) -> int:
+def verify_locations(starting_x: int, starting_y: int, length: int, direction: Direction,
+                     occupied_spaces: list[Coordinate]) -> int:
     # 1 - goes beyond board
     # 2 - passes occupied space
     # 0 - OK
@@ -51,7 +52,7 @@ def verify_locations(starting_x: int, starting_y: int, length: int, direction: s
             return 2
     return 0
 
-def get_ship_places(starting_x: int, starting_y: int, length: int, direction: str) -> list[tuple[int, int]]:
+def get_ship_places(starting_x: int, starting_y: int, length: int, direction: Direction) -> ShipPlacement:
     x_sign, y_sign = 0, 0
     match direction:
         case "u":
@@ -69,7 +70,7 @@ def get_ship_places(starting_x: int, starting_y: int, length: int, direction: st
 
     return [(starting_x + (i * x_sign), starting_y + (i * y_sign)) for i in range(length)]
 
-def tile_to_xy(tile: str) -> tuple[int, int]:
+def tile_to_xy(tile: str) -> Coordinate:
     length = len(tile)
     if length < 2 or length > 3 or (not tile.isalnum()):
         raise ValueError(f"invalid format for tile \"{tile}\"")

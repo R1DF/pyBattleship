@@ -1,15 +1,23 @@
+from typing import TYPE_CHECKING, Any
+
+
+if TYPE_CHECKING:
+    from app import App
+
+
 class Screen:
-    def __init__(self, master):
+    def __init__(self, master: App):
         self.master = master
         self.is_running = True
-        # self.draw()
 
-    def draw(self):
+    def draw(self) -> Any:
         pass
 
-    def run(self):
+    def run(self) -> Any:
+        latest = None
         while self.is_running:
-            self.draw()
+            latest = self.draw()
+        return latest
 
     def transfer(self, next_screen: str | None = None, *args, **kwargs) -> bool:
         self.is_running = False

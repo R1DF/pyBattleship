@@ -2,9 +2,15 @@ from game_ui import Screen
 from battleship import Game, Player, tile_to_xy
 from ai.controller import Controller
 from print_functions import input_any_key, clear
+from typing import TYPE_CHECKING
+from type_aliases import AttackResult, Coordinate, ShipPlacement
 
 
-def respond_to_attack_result(result: str, *, on_miss: str, on_hit: str, on_sunk: str):
+if TYPE_CHECKING:
+    from app import App
+
+
+def respond_to_attack_result(result: AttackResult, *, on_miss: str, on_hit: str, on_sunk: str) -> None:
     match result:
         case "miss":
             input_any_key(on_miss)
@@ -14,26 +20,25 @@ def respond_to_attack_result(result: str, *, on_miss: str, on_hit: str, on_sunk:
             input_any_key(on_sunk)
 
 
+def link_player(player_ships: list[ShipPlacement]) -> Player:
+    player = Player()
+    player.transfer_player_data(player_ships)
+    return player
+
+def link_ai() -> Controller:
+    controller = Controller()
+    controller.randomise_ship_placements()
+    return controller
+
+
 class GameScreen(Screen):
-    def __init__(self, master, player_ships: list[list[tuple[int, int]]]):
-        self.game = Game()
-        self.player = None
-        self.controller = None
-        self.link_player(player_ships)
-        self.link_ai()
-        self.controller.randomise_ship_placements()
+    def __init__(self, master: App, player_ships: list[ShipPlacement]):
+        self.player: Player = link_player(player_ships)
+        self.ai: Controller = link_ai()
+        self.game = Game(self.player, self.ai)
         super().__init__(master)
 
-    def link_player(self, player_ships: list[list[tuple[int, int]]]):
-        self.player = Player()
-        self.player.transfer_player_data(player_ships)
-        self.game.set_player(self.player)
-
-    def link_ai(self):
-        self.controller = Controller()
-        self.game.set_ai(self.controller)
-
-    def get_target_space(self) -> tuple[int, int]:
+    def get_target_space(self) -> Coordinate:
         while True:
             raw_input = input("Enter target space (e.g. A8): ").upper().strip()
             try:
@@ -50,7 +55,7 @@ class GameScreen(Screen):
             return target_x, target_y
         return -1, -1
 
-    def draw(self):
+    def draw(self) -> bool:
         while True:
             # View
             print(f"You: Board")
@@ -65,7 +70,7 @@ class GameScreen(Screen):
                 player_result,
                 on_miss="You missed.",
                 on_hit="You hit a boat!",
-                on_sunk="You sunk a boat!"
+                on_sunk="You sank a boat!"
             )
 
             # Verifying victory (Player)
@@ -78,7 +83,7 @@ class GameScreen(Screen):
                 ai_result,
                 on_miss=f"The AI attacked {ai_target_cell} and missed.",
                 on_hit=f"The AI attacked {ai_target_cell} and hit a boat!",
-                on_sunk=f"The AI sunk the boat on {ai_target_cell}!"
+                on_sunk=f"The AI sank the boat on {ai_target_cell}!"
             )
 
             # Verifying victory (AI)
@@ -89,12 +94,9 @@ class GameScreen(Screen):
             clear()
 
         if win_condition == "ai":
-            print("\nYou lost! The AI sunk your entire fleet.")
+            print("\nYou lost! The AI sank your entire fleet.")
         else:
             print("\nCongratulations, you won! You sank the AI's entire fleet.")
         input_any_key("Press any key to go back to the main menu.")
 
         return self.transfer("start")
-        # self.is_running = False
-        # self.master.make_start_screen()
-        # return

@@ -1,26 +1,32 @@
 from .board import Board
 from .perspective_board import PerspectiveBoard
+from typing import TYPE_CHECKING
+from type_aliases import ShipPlacement, ShipStatus, Coordinate
+
+
+if TYPE_CHECKING:
+    from .side import Side
 
 
 class Ship:
-    def __init__(self, owner, length: int):
+    def __init__(self, owner: Side, length: int):
         self.owner = owner
         self.locations = []
         self.length = length
         self.remaining_units = length
-        self.status = "stable"  # stable, damaged, sunk
+        self.status: ShipStatus = "stable"
 
-    def configure_placements(self, places_list: list[tuple[int, int]], board: Board):
+    def configure_placements(self, places_list: list[Coordinate], board: Board) -> None:
         for x, y in places_list:
             self.locations.append((x, y))
-            board.grid[y][x].set_occupation(self)
+            board.get_place(x, y).set_occupation(self)
 
     def is_sunk(self) -> bool:
         return self.status == "sunk"
 
-    def sink(self, final_blow_x: int, final_blow_y: int, owner_board: Board, enemy_perspective_board: PerspectiveBoard):
-        target_place = owner_board.grid[final_blow_y][final_blow_x]
-        target_spot = enemy_perspective_board.grid[final_blow_y][final_blow_x]
+    def sink(self, final_blow_x: int, final_blow_y: int, owner_board: Board, enemy_perspective_board: PerspectiveBoard) -> None:
+        target_place = owner_board.get_place(final_blow_x, final_blow_y)
+        target_spot = enemy_perspective_board.get_spot(final_blow_x, final_blow_y)
 
         for place_x, place_y in self.locations:
             if place_x != final_blow_x or place_y != final_blow_y:
@@ -34,7 +40,7 @@ class Ship:
         self.remaining_units = 0
         self.status = "sunk"
 
-    def damage(self, blow_x: int, blow_y: int, owner_board: Board, enemy_perspective_board: PerspectiveBoard):
+    def damage(self, blow_x: int, blow_y: int, owner_board: Board, enemy_perspective_board: PerspectiveBoard) -> None:
         target_place = owner_board.get_place(blow_x, blow_y)
         target_spot = enemy_perspective_board.get_spot(blow_x, blow_y)
 

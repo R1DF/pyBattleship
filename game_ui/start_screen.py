@@ -1,12 +1,19 @@
-from . import Screen
-from print_functions import clear, input_any_key
 import questionary
 import webbrowser
+from . import Screen
+from print_functions import clear, input_any_key
+from typing import Any, TYPE_CHECKING
+
+
+if TYPE_CHECKING:
+    from app import App
+
 
 REPOSITORY_URL = "https://github.com/R1DF/pyBattleship"
 
+
 class StartScreen(Screen):
-    def __init__(self, master):
+    def __init__(self, master: App):
         self.choices = [
             "Play",
             "Quick start",
@@ -16,7 +23,7 @@ class StartScreen(Screen):
         ]
         super().__init__(master)
 
-    def draw(self):
+    def draw(self) -> Any:
         clear()
         print("Welcome to pyBattleship!\nThis project showcases a bot you can play battleship against.\n")
         user_input = self.choices.index(questionary.select(
@@ -27,9 +34,6 @@ class StartScreen(Screen):
         match user_input:
             case 0:
                 return self.transfer("board-setup")
-                # self.is_running = False
-                # self.master.make_board_setup_screen()
-                # return
 
             case 1:
                 return self.transfer("board-setup", is_quick=True)
@@ -44,6 +48,7 @@ class StartScreen(Screen):
                 print("The URL has been opened in your preferred web browser.")
                 input_any_key("Press any key to continue.")
 
-            case 4:
+            case _:
                 self.transfer()
                 self.master.halt()
+        return None

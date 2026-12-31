@@ -1,13 +1,20 @@
+import questionary
+import math
 from . import Screen
 from print_functions import clear, input_any_key
 from conf_loader import get_configurations, save_configurations
-import questionary
-import math
+from typing import TYPE_CHECKING
+
+
+if TYPE_CHECKING:
+    from app import App
+
 
 NEIGHBOURHOOD_SIZES = [3, 5, 7]
 
+
 class SetupScreen(Screen):
-    def __init__(self, master):
+    def __init__(self, master: App):
         self.latest_configurations = get_configurations()
         self.current_configurations = self.latest_configurations.copy()
         self.setting_choices = [
@@ -20,7 +27,7 @@ class SetupScreen(Screen):
         ]
         super().__init__(master)
 
-    def save_changes(self):
+    def save_changes(self) -> None:
         # Getting simplest weight representations
         divisor = math.gcd(*[self.current_configurations[f"{x}_WEIGHT"] for x in "UDR"])
         self.current_configurations["U_WEIGHT"] //= divisor
@@ -31,7 +38,7 @@ class SetupScreen(Screen):
         save_configurations(self.current_configurations)
         self.latest_configurations = self.current_configurations.copy()
 
-    def adjust_neighbourhood_size(self):
+    def adjust_neighbourhood_size(self) -> None:
         choices = [f"{size}x{size}" for size in NEIGHBOURHOOD_SIZES]
         size_index = choices.index(questionary.select(
             choices=choices,
@@ -39,7 +46,7 @@ class SetupScreen(Screen):
         ).unsafe_ask())
         self.current_configurations["N"] = NEIGHBOURHOOD_SIZES[size_index]
 
-    def adjust_weight(self, weight_of: str):
+    def adjust_weight(self, weight_of: str) -> None:
         while True:
             user = input("Enter relative weight: ").strip()
             if not user:
@@ -77,7 +84,7 @@ class SetupScreen(Screen):
         total = sum(self.current_configurations[f"{x}_WEIGHT"] for x in "UDR")
         return total != 0
 
-    def draw(self):
+    def draw(self) -> None:
         clear()
         neighbourhood_size = self.current_configurations.get("N")
         print("For details, you are encouraged to browse the repository page to understand how the parameters affect the AI.\n\nYour current configurations are as follows:")
@@ -129,5 +136,3 @@ class SetupScreen(Screen):
                             self.save_changes()
                 if not must_stay:
                     self.transfer("start")
-                    # self.is_running = False
-                    # self.master.make_start_screen()

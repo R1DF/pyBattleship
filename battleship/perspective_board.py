@@ -1,5 +1,6 @@
 from .spot import Spot
 from .board import Board
+from type_aliases import Coordinate
 import math
 
 
@@ -30,14 +31,14 @@ class PerspectiveBoard:
                 return True
         return False
 
-    def has_unchecked_spot_at_coordinates(self, target_x: int, target_y: int):
+    def has_unchecked_spot_at_coordinates(self, target_x: int, target_y: int) -> bool:
         if target_y < 0 or target_y > 9:
             return False
         if target_x < 0 or target_x > 9:
             return False
-        return self.grid[target_y][target_x].status == "unresolved"
+        return self.get_spot(target_x, target_y).status == "unresolved"
 
-    def get_distance_from_place_to_nearest_ship_spot(self, target_x: int, target_y: int) -> float:
+    def get_distance_from_place_to_nearest_ship_spot(self, target_x: int, target_y: int) -> float | int:
         no_spots = True
         distance = math.inf
         for row in self.grid:
@@ -51,10 +52,10 @@ class PerspectiveBoard:
             return -1
         return math.sqrt(distance)
 
-    def link_opponent_board(self, opponent_board: Board):
+    def link_opponent_board(self, opponent_board: Board) -> None:
         self.linked_board = opponent_board
 
-    def view(self):
+    def view(self) -> None:
         char_index = ord("A")
         print("- | ", end="")
         for i in range(1, 10):

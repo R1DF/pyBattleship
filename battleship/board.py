@@ -7,7 +7,7 @@ class Board:
     def get_place(self, target_x: int, target_y: int) -> Place:
         return self.grid[target_y][target_x]
 
-    def view(self):
+    def view(self) -> None:
         char_index = ord("A")
         print("- | ", end="")
         for i in range(1, 10):

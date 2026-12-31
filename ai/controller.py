@@ -1,11 +1,12 @@
 from battleship.side import Side
 from battleship.ship import Ship
 from battleship.game_utils import verify_locations, get_ship_places, SHIP_LENGTHS
+from type_aliases import Coordinate, Configurations
 import random
 import math
 
 
-def get_target_coordinates_from_heuristic_scores_matrix(heuristic_scores_matrix: list[list[float]]) -> tuple[int, int]:
+def get_target_coordinates_from_heuristic_scores_matrix(heuristic_scores_matrix: list[list[float]]) -> Coordinate:
     contenders = []
     maximum = -math.inf
     for y in range(10):
@@ -41,17 +42,17 @@ class Controller(Side):
     def minimum_possible_length_from_tracker(self) -> int:
         return min(length for length, times in self.ship_tracker.items() if times) # times cannot be negative
 
-    def adjust_weights(self, configurations: dict[str, float | int]):
+    def adjust_weights(self, configurations: Configurations) -> None:
         weights: list[float | int] = [configurations[f"{x}_WEIGHT"] for x in "UDR"]
         sum_of_weights = sum(weights)
         self.unchecked_places_weight = weights[0] / sum_of_weights
         self.distance_from_nearest_hit_weight = weights[1] / sum_of_weights
         self.randomness_weight = weights[2] / sum_of_weights
 
-    def adjust_neighbourhood_size(self, configurations: dict[str, float| int]):
+    def adjust_neighbourhood_size(self, configurations: Configurations) -> None:
         self.neighbourhood_size = configurations["N"]
 
-    def randomise_ship_placements(self):
+    def randomise_ship_placements(self) -> None:
         occupied = []
         for length in SHIP_LENGTHS:
             while True:
@@ -182,9 +183,9 @@ class Controller(Side):
             heuristic_scores_matrix.append(heuristic_scores_row)
         return heuristic_scores_matrix
 
-    def adjust_ship_tracker(self, sunk_ship: Ship):
+    def adjust_ship_tracker(self, sunk_ship: Ship) -> None:
         self.ship_tracker[sunk_ship.length] -= 1
 
-    def get_attack_coordinates(self) -> tuple[int, int]:
+    def get_attack_coordinates(self) -> Coordinate:
         heuristic_scores_matrix = self.calculate_heuristics()
         return get_target_coordinates_from_heuristic_scores_matrix(heuristic_scores_matrix)

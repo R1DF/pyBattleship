@@ -1,13 +1,20 @@
+import random
+import questionary
 from game_ui import Screen
 from print_functions import clear, magenta, blue, input_any_key
 from battleship.game_utils import verify_locations, get_ship_places, tile_to_xy, SHIP_LENGTHS, DIRECTION_CHOICES
-import questionary
-import random
+from typing import TYPE_CHECKING
+from type_aliases import Coordinate, ShipPlacement, Direction
 
 
-def prompt_ship_places(position: int, length: int, occupied: list[tuple[int]]) -> list[tuple[int, int]]:
+if TYPE_CHECKING:
+    from app import App
+
+
+def prompt_ship_places(position: int, length: int, occupied: list[Coordinate]) -> ShipPlacement:
     print(f"\nShip No. {position}\nLength: {length} units.")
-    starting_x, starting_y, direction = -1, -1, ""
+    starting_x, starting_y = -1, -1
+    direction: Direction = "r"
 
     while True:
         try:
@@ -40,7 +47,7 @@ def prompt_ship_places(position: int, length: int, occupied: list[tuple[int]]) -
         break
     return get_ship_places(starting_x, starting_y, length, direction)
 
-def show_sample_board(occupied: list[tuple] | None = None):
+def show_sample_board(occupied: list[Coordinate] | None = None) -> None:
     if occupied is None:
         occupied = []
 
@@ -60,7 +67,7 @@ def show_sample_board(occupied: list[tuple] | None = None):
         print()
 
 
-def get_player_ships() -> list[tuple[int, int]]:
+def get_player_ships() -> list[ShipPlacement]:
     ships = []
     occupied_spaces = []
     clear()
@@ -74,7 +81,7 @@ def get_player_ships() -> list[tuple[int, int]]:
         clear()
     return ships
 
-def randomise_ship_placements() -> tuple[list[tuple[int, int]], list[list[tuple[int, int]]]]:
+def randomise_ship_placements() -> tuple[list[Coordinate], list[ShipPlacement]]:
     ships = []
     occupied_spaces = []
     for length in SHIP_LENGTHS:
@@ -93,11 +100,11 @@ def randomise_ship_placements() -> tuple[list[tuple[int, int]], list[list[tuple[
     return occupied_spaces, ships
 
 class BoardSetupScreen(Screen):
-    def __init__(self, master, is_quick: bool = False):
+    def __init__(self, master: App, is_quick: bool = False):
         self.is_quick = is_quick
         super().__init__(master)
 
-    def draw(self):
+    def draw(self) -> None:
         clear()
         if not self.is_quick:
             player_ships = get_player_ships()
@@ -110,5 +117,3 @@ class BoardSetupScreen(Screen):
 
         self.transfer("game", player_ships)
 
-        # self.is_running = False
-        # self.master.make_game_screen(player_ships)

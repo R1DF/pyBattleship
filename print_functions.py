@@ -6,7 +6,7 @@ DOWN_ARROW_UNICODE = "\u2193"
 LEFT_ARROW_UNICODE = "\u2190"
 UP_ARROW_UNICODE = "\u2191"
 
-def clear():
+def clear() -> None:
     print("\033[2J\033[H", end="")
 
 def blue(text: str) -> str:
@@ -32,7 +32,7 @@ def input_any_key(text: str = "") -> str:
         print(f"{text}")
     return readchar.readchar()
 
-def view_probability_points(probability_points: list[list[float]]):
+def view_probability_points(probability_points: list[list[float]]) -> None:
     # This function is useful for development purposes.
     for row in probability_points:
         for x in row:
