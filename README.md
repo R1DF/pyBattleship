@@ -4,7 +4,7 @@ _Play the classic game of Battleship against an AI you can tune yourself._
 This project was built as a personal challenge in December 2026. My goal was to design a battleship AI from scratch without
 outside help (including AI assistance). The code in this repository shows the end result.
 
-For a much more detailed explanation behind how the project and the AI itself works, a PDF file will be later linked here.
+For a much more detailed explanation behind how the project and the AI itself works, please view the PDF file accessible by clicking on [this link](https://drive.google.com/file/d/1vo6byoZJxjEJfmlckka90j6Zx3UPNtR1/view?usp=sharing).
 
 # Configuring the AI
 The AI takes 4 parameters as given: **N**, **U** weight, **D** weight, and **R** weight.
