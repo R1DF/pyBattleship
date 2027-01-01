@@ -41,9 +41,9 @@ def input_any_key(text: str = "") -> str:
     return readchar.readchar()
 
 
-def view_probability_points(probability_points: list[list[float]]) -> None:
+def view_heuristic_scores(heuristic_scores_matrix: list[list[float]]) -> None:
     # This function is useful for development purposes.
-    for row in probability_points:
+    for row in heuristic_scores_matrix:
         for x in row:
             print(f"{x:.4f}", end=", ")
         print()
