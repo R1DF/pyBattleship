@@ -3,7 +3,7 @@ import math
 
 from battleship.side import Side
 from battleship.ship import Ship
-from battleship.game_utils import verify_locations, get_ship_places, SHIP_LENGTHS
+from battleship.game_utils import SHIP_LENGTHS
 from type_aliases import Coordinate, Configurations
 
 
@@ -52,24 +52,6 @@ class Controller(Side):
 
     def adjust_neighbourhood_size(self, configurations: Configurations) -> None:
         self.neighbourhood_size = configurations["N"]
-
-    def randomise_ship_placements(self) -> None:
-        occupied = []
-        for length in SHIP_LENGTHS:
-            while True:
-                # Picking random spot
-                starting_y, starting_x = random.randint(0, 9), random.randint(0, 9)
-                direction = random.choice(("r", "l", "d", "u"))
-
-                if verify_locations(starting_x, starting_y, length, direction, occupied):
-                    continue  # Randomise selection again
-
-                ship_places = get_ship_places(starting_x, starting_y, length, direction)
-                occupied.extend(ship_places)
-                ship = Ship(self, len(ship_places))
-                ship.configure_placements(ship_places, self.board)
-                self.ships.append(ship)
-                break
 
     def could_occupy_ship(self, spot_x: int, spot_y: int) -> bool:
         # Stretches in X
