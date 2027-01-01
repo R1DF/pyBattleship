@@ -6,7 +6,6 @@ from .board import Board
 class PerspectiveBoard:
     def __init__(self):
         self.grid = [[Spot(i, j) for i in range(10)] for j in range(10)]
-        self.linked_board = None
         self.attempted_spots = []
 
     def get_spot(self, target_x: int, target_y: int) -> Spot:
