@@ -3,7 +3,7 @@ import toml
 from type_aliases import Configurations
 
 
-CONFIG_PATH = os.path.join(os.getcwd(), "config.toml")
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.toml")
 
 
 def get_configurations() -> Configurations:
