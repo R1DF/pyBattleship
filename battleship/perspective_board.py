@@ -1,6 +1,5 @@
 import math
 from .spot import Spot
-from .board import Board
 
 
 class PerspectiveBoard:
@@ -49,9 +48,6 @@ class PerspectiveBoard:
         if no_spots:
             return -1
         return math.sqrt(distance)
-
-    def link_opponent_board(self, opponent_board: Board) -> None:
-        self.linked_board = opponent_board
 
     def view(self) -> None:
         char_index = ord("A")
