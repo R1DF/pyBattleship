@@ -2,7 +2,7 @@ import random
 import questionary
 from typing import TYPE_CHECKING
 from game_ui import Screen
-from print_functions import clear, magenta, blue, input_any_key
+from print_functions import clear, magenta, blue
 from battleship.game_utils import verify_locations, get_ship_places, tile_to_xy, SHIP_LENGTHS, DIRECTION_CHOICES
 from type_aliases import Coordinate, ShipPlacement, Direction
 
@@ -112,10 +112,6 @@ class BoardSetupScreen(Screen):
         if not self.is_quick:
             player_ships = get_player_ships()
         else:
-            occupied_spaces, player_ships = randomise_ship_placements()
-            print("Your board looks like this:")
-            show_sample_board(occupied_spaces)
-            input_any_key("Press any key to start the game.")
-            clear()
+            player_ships = []
 
         self.transfer("game", player_ships)
